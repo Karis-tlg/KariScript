@@ -1,0 +1,57 @@
+name: KariScript • Locket Gold (Egern)
+description: Locket Gold standalone module by Karis-tlg (AGPL-3.0)
+homepage: https://github.com/Karis-tlg/KariScript
+version: 1.0.0
+
+mitm:
+  enabled: true
+  hostnames:
+    - api.revenuecat.com
+    - api.rc-backup.com
+    - firebaseremoteconfig.googleapis.com
+    - firebaseremoteconfigrealtime.googleapis.com
+    - us-central1-locket-4252a.cloudfunctions.net
+    - api.locketcamera.com
+    - "*.locketcamera.com"
+
+scriptings:
+  - http_request:
+      name: Locket_RC_Req
+      match: "^https://api\\.(revenuecat|rc-backup)\\.com/.+/(receipts|subscribers)"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.0"
+      timeout: 60
+  - http_response:
+      name: Locket_RC_Resp
+      match: "^https://api\\.(revenuecat|rc-backup)\\.com/.+/(receipts$|subscribers/[^/]+$)"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.0"
+      body_required: true
+      timeout: 60
+  - http_request:
+      name: Locket_30s_Req
+      match: "^https?://firebaseremoteconfig\\.googleapis\\.com/v1/projects/.*"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0"
+      timeout: 60
+  - http_response:
+      name: Locket_30s
+      match: "^https?://firebaseremoteconfig\\.googleapis\\.com/v1/projects/.*"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0"
+      body_required: true
+      timeout: 60
+  - http_response:
+      name: Locket_Realtime
+      match: "^https?://firebaseremoteconfigrealtime\\.googleapis\\.com/.*"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0"
+      body_required: true
+      timeout: 60
+  - http_request:
+      name: Locket_AI_Req
+      match: "^https?://(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)/(generateFilteredImage|photoboothMoment|photobooth|changeProfileInfo)"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0"
+      body_required: true
+      timeout: 60
+  - http_response:
+      name: Locket_AI_Resp
+      match: "^https?://(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)/(generateFilteredImage|(users?|profiles?)/.+|getUser.*)"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0"
+      body_required: true
+      timeout: 60

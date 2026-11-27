@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>KariScript · DNS</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--ink:#f1f5ff;--muted:#a6b4cc;--accent:#a9d8ff;--border:#2d3a53}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#1b3452,var(--bg) 60%);color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{width:min(900px,100%);margin:auto;padding:48px 22px}header{margin-bottom:36px}.brand{font-size:14px;font-weight:800;letter-spacing:.18em;color:var(--accent)}h1{font-size:clamp(36px,7vw,64px);letter-spacing:-.06em;line-height:1.05;margin:18px 0}h2{font-size:21px;margin:0 0 10px}p{color:var(--muted);margin:8px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:16px}.card,.help{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:24px}.tag{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.07em}.card p{min-height:52px}.download{display:block;text-align:center;background:var(--accent);color:#0b1629;border-radius:12px;padding:13px 14px;text-decoration:none;font-weight:750;margin-top:20px}.download:focus-visible{outline:3px solid white;outline-offset:4px}.help{margin-top:20px}.help ol{padding-left:24px;color:var(--muted)}.note{font-size:14px}.endpoint{overflow-wrap:anywhere;font-size:13px;color:var(--muted)}footer{margin-top:28px;color:var(--muted);font-size:13px}a{color:var(--accent)}@media(max-width:500px){main{padding-top:28px}.card p{min-height:0}}
+</style>
+</head>
+<body><main>
+<header><div class="brand">KARISCRIPT / DNS</div><h1>DNS riêng tư hơn.<br>Thiết lập đơn giản.</h1><p>Cấu hình DNS over HTTPS dành cho thiết bị Apple. DNS đi trực tiếp tới Cloudflare; không qua máy chủ KariScript, không cài chứng chỉ gốc hoặc proxy.</p></header>
+<section class="grid" aria-label="Chọn cấu hình">
+<article class="card"><div class="tag">01 / STANDARD</div><h2>DNS tiêu chuẩn</h2><p>Phân giải tên miền thông thường, kết nối DNS được mã hóa qua HTTPS.</p><div class="endpoint">1.1.1.1 · 1.0.0.1</div><a class="download" href="profiles/kariscript-standard.mobileconfig">Tải cấu hình DNS</a></article>
+<article class="card"><div class="tag">02 / SECURITY</div><h2>DNS bảo vệ</h2><p>Lọc tên miền được Cloudflare xác định có liên quan đến mã độc hoặc phishing.</p><div class="endpoint">1.1.1.2 · 1.0.0.2</div><a class="download" href="profiles/kariscript-security.mobileconfig">Tải cấu hình bảo vệ</a></article>
+</section>
+<section class="help"><h2>Cài đặt trên iPhone / iPad</h2><ol><li>Mở trang trong Safari và tải một cấu hình.</li><li>Mở Cài đặt, chọn Cấu hình đã tải về hoặc Cài đặt chung &gt; VPN &amp; Quản lý thiết bị.</li><li>Kiểm tra tên và nội dung cấu hình trước khi cài đặt. Profile chưa ký, không cần tin cậy CA.</li><li>Để gỡ, vào VPN &amp; Quản lý thiết bị và xóa cấu hình KariScript.</li></ol><p class="note">Chỉ chọn một cấu hình. VPN, MDM và các cấu hình DNS khác có thể ảnh hưởng hoạt động. Profile này chỉ thay đổi DNS, không thay đổi quyền truy cập hoặc tính năng của ứng dụng.</p></section>
+<footer>KariScript · DNS-only · Không có analytics trên trang này. Nhà cung cấp DNS: <a href="https://developers.cloudflare.com/1.1.1.1/">Cloudflare 1.1.1.1</a>.</footer>
+</main></body></html>
