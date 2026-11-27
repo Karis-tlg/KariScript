@@ -11,16 +11,16 @@
 				<string>HTTPS</string>
 				<key>ServerAddresses</key>
 				<array>
-					<string>1.1.1.2</string>
-					<string>1.0.0.2</string>
-					<string>2606:4700:4700::1112</string>
-					<string>2606:4700:4700::1002</string>
+					<string>76.76.2.2</string>
+					<string>76.76.10.2</string>
+					<string>2606:1a40::2</string>
+					<string>2606:1a40:1::2</string>
 				</array>
 				<key>ServerURL</key>
-				<string>https://security.cloudflare-dns.com/dns-query</string>
+				<string>https://freedns.controld.com/p2</string>
 			</dict>
 			<key>PayloadDisplayName</key>
-			<string>KariScript — DNS bảo vệ</string>
+			<string>KariScript — DNS bảo vệ &amp; lọc mã độc (Control D)</string>
 			<key>PayloadIdentifier</key>
 			<string>io.github.karis-tlg.kariscript.dns.resolver</string>
 			<key>PayloadType</key>
@@ -34,9 +34,9 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>DNS over HTTPS trực tiếp tới Cloudflare; không cài CA, VPN hoặc proxy.</string>
+	<string>DNS over HTTPS qua Control D (P2); chặn mã độc, lừa đảo, quảng cáo &amp; trình theo dõi.</string>
 	<key>PayloadDisplayName</key>
-	<string>KariScript — DNS bảo vệ</string>
+	<string>KariScript — DNS bảo vệ &amp; lọc mã độc (Control D)</string>
 	<key>PayloadIdentifier</key>
 	<string>io.github.karis-tlg.kariscript.dns</string>
 	<key>PayloadOrganization</key>

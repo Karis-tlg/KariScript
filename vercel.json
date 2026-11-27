@@ -1,0 +1,14 @@
+{
+  "buildCommand": "python3 dns-portal/profiles.py",
+  "outputDirectory": "dns-portal/public",
+  "headers": [
+    {
+      "source": "/profiles/(.*).mobileconfig",
+      "headers": [
+        { "key": "Content-Type", "value": "application/x-apple-aspen-config" },
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}

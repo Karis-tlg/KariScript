@@ -1,6 +1,6 @@
 #!name=KariScript • Locket Gold (LanceX)
 #!desc=Locket Gold standalone module by Karis-tlg (AGPL-3.0)
-#!version=1.0.0
+#!version=1.0.1
 #!author=Karis-tlg
 #!homepage=https://github.com/Karis-tlg/KariScript
 #!system=ios
@@ -42,14 +42,14 @@ AND,((DOMAIN,api.rc-backup.com), (PROTOCOL,UDP)),REJECT
 ^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del If-Modified-Since
 
 [Script]
-Locket_RC_Req = type=http-request, pattern=^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.0, timeout=60
-Locket_RC_Resp = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.0, requires-body=1, max-size=-1, timeout=60
-Locket_RC_Backup = type=http-response, pattern=^https:\/\/api\.rc-backup\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.0, requires-body=1, max-size=-1, timeout=60
-Locket_30s_Req = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0, timeout=60
-Locket_30s = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0, requires-body=1, max-size=-1, timeout=60
-Locket_Realtime = type=http-response, pattern=^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0, requires-body=1, max-size=-1, timeout=60
-Locket_AI_Req = type=http-request, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|changeProfileInfo), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0, requires-body=1, max-size=-1, timeout=60
-Locket_AI_Resp = type=http-response, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|(users?|profiles?)\/.+|getUser.*), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0, requires-body=1, max-size=-1, timeout=60
+Locket_RC_Req = type=http-request, pattern=^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.1, timeout=60
+Locket_RC_Resp = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.1, requires-body=1, max-size=-1, timeout=60
+Locket_RC_Backup = type=http-response, pattern=^https:\/\/api\.rc-backup\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.1, requires-body=1, max-size=-1, timeout=60
+Locket_30s_Req = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.1, timeout=60
+Locket_30s = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.1, requires-body=1, max-size=-1, timeout=60
+Locket_Realtime = type=http-response, pattern=^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.1, requires-body=1, max-size=-1, timeout=60
+Locket_AI_Req = type=http-request, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|changeProfileInfo), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.1, requires-body=1, max-size=-1, timeout=60
+Locket_AI_Resp = type=http-response, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|(users?|profiles?)\/.+|getUser.*), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.1, requires-body=1, max-size=-1, timeout=60
 
 [MITM]
 enable = true

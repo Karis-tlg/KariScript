@@ -1,57 +1,86 @@
-name: KariScript • Locket Gold (Stash)
-desc: Locket Gold standalone override by Karis-tlg (AGPL-3.0)
+name: "KariScript • Locket Gold (Stash)"
+desc: "Locket Gold standalone override by Karis-tlg (AGPL-3.0) | v1.0.1"
+author: Karis-tlg
 homepage: https://github.com/Karis-tlg/KariScript
-version: 1.0.0
 
-http:
-  mitm:
-    - api.revenuecat.com
-    - api.rc-backup.com
-    - firebaseremoteconfig.googleapis.com
-    - firebaseremoteconfigrealtime.googleapis.com
-    - us-central1-locket-4252a.cloudfunctions.net
-    - api.locketcamera.com
-    - "*.locketcamera.com"
-  script:
-    - match: ^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers)
-      name: Locket_RC_Req
-      type: request
-      require-body: false
+rules:
+  - AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,firebaseremoteconfigrealtime.googleapis.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,api.locketcamera.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN-SUFFIX,locketcamera.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,api.revenuecat.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,api.rc-backup.com),(NETWORK,UDP)),REJECT
+
+mitm:
+  - "api.revenuecat.com"
+  - "api.rc-backup.com"
+  - "firebaseremoteconfig.googleapis.com"
+  - "firebaseremoteconfigrealtime.googleapis.com"
+  - "us-central1-locket-4252a.cloudfunctions.net"
+  - "api.locketcamera.com"
+  - "*.locketcamera.com"
+
+force-http-engine:
+  - "api.revenuecat.com:443"
+  - "api.rc-backup.com:443"
+  - "firebaseremoteconfig.googleapis.com:443"
+  - "firebaseremoteconfigrealtime.googleapis.com:443"
+  - "us-central1-locket-4252a.cloudfunctions.net:443"
+  - "api.locketcamera.com:443"
+
+script-providers:
+  locket-gold:
+    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.1
+    interval: 86400
+  locket-30s:
+    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.1
+    interval: 86400
+
+scriptings:
+  - http-request:
+      name: locket-rc-req
+      match: ^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers)
+      script-provider: locket-gold
       timeout: 60
-      url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.0
-    - match: ^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts$|subscribers\/[^/]+$)
-      name: Locket_RC_Resp
-      type: response
+  - http-response:
+      name: locket-rc-resp
+      match: ^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$)
+      script-provider: locket-gold
       require-body: true
       timeout: 60
-      url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_Gold.js?v=1.0.0
-    - match: ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*
-      name: Locket_30s_Req
-      type: request
-      require-body: false
-      timeout: 60
-      url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0
-    - match: ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*
-      name: Locket_30s
-      type: response
+  - http-response:
+      name: locket-rc-backup
+      match: ^https:\/\/api\.rc-backup\.com\/.+\/(receipts$|subscribers\/[^/]+$)
+      script-provider: locket-gold
       require-body: true
       timeout: 60
-      url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0
-    - match: ^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*
-      name: Locket_Realtime
-      type: response
+  - http-request:
+      name: locket-30s-req
+      match: ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*
+      script-provider: locket-30s
+      timeout: 60
+  - http-response:
+      name: locket-30s
+      match: ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*
+      script-provider: locket-30s
       require-body: true
       timeout: 60
-      url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0
-    - match: ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|changeProfileInfo)
-      name: Locket_AI_Req
-      type: request
+  - http-response:
+      name: locket-realtime
+      match: ^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*
+      script-provider: locket-30s
       require-body: true
       timeout: 60
-      url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0
-    - match: ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|(users?|profiles?)\/.+|getUser.*)
-      name: Locket_AI_Resp
-      type: response
+  - http-request:
+      name: locket-ai-req
+      match: ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|changeProfileInfo)
+      script-provider: locket-30s
       require-body: true
       timeout: 60
-      url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/js/Locket_30s.js?v=1.0.0
+  - http-response:
+      name: locket-ai-resp
+      match: ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|(users?|profiles?)\/.+|getUser.*)
+      script-provider: locket-30s
+      require-body: true
+      timeout: 60

@@ -20,7 +20,7 @@
 				<string>https://cloudflare-dns.com/dns-query</string>
 			</dict>
 			<key>PayloadDisplayName</key>
-			<string>KariScript — DNS tiêu chuẩn</string>
+			<string>KariScript — DNS tiêu chuẩn (Cloudflare)</string>
 			<key>PayloadIdentifier</key>
 			<string>io.github.karis-tlg.kariscript.dns.resolver</string>
 			<key>PayloadType</key>
@@ -34,9 +34,9 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>DNS over HTTPS trực tiếp tới Cloudflare; không cài CA, VPN hoặc proxy.</string>
+	<string>DNS over HTTPS tốc độ cao qua Cloudflare 1.1.1.1; không cài CA hay proxy.</string>
 	<key>PayloadDisplayName</key>
-	<string>KariScript — DNS tiêu chuẩn</string>
+	<string>KariScript — DNS tiêu chuẩn (Cloudflare)</string>
 	<key>PayloadIdentifier</key>
 	<string>io.github.karis-tlg.kariscript.dns</string>
 	<key>PayloadOrganization</key>

@@ -34,7 +34,7 @@ class PortalTests(unittest.TestCase):
             self.assertIn(("profiles/kariscript-" + name + ".mobileconfig").encode(), body)
 
     def test_profiles_and_headers(self):
-        for name, (_, endpoint, addresses) in RESOLVERS.items():
+        for name, (_, endpoint, addresses, _) in RESOLVERS.items():
             with self.subTest(name=name):
                 code, headers, body = self.fetch("/profiles/kariscript-" + name + ".mobileconfig")
                 self.assertEqual(code, 200)
@@ -67,15 +67,17 @@ class PortalTests(unittest.TestCase):
             self.assertEqual(self.fetch(path)[0], 404)
 
     def test_replace_profile_identity(self):
-        self.assertEqual(profile("standard")["PayloadIdentifier"], profile("security")["PayloadIdentifier"])
-        self.assertEqual(profile("standard")["PayloadUUID"], profile("security")["PayloadUUID"])
+        ids = {profile(k)["PayloadIdentifier"] for k in RESOLVERS}
+        uuids = {profile(k)["PayloadUUID"] for k in RESOLVERS}
+        self.assertEqual(len(ids), 1)
+        self.assertEqual(len(uuids), 1)
 
 def live_dns():
     q = struct.pack("!6H", 0, 0x0100, 1, 0, 0, 0) + b"\x07example\x03com\x00" + struct.pack("!HH", 1, 1)
     param = base64.urlsafe_b64encode(q).decode().rstrip("=")
     ctx = ssl.create_default_context()
-    for kind, (_, url, _) in RESOLVERS.items():
-        req = urllib.request.Request(url + "?dns=" + param, headers={"Accept": "application/dns-message"})
+    for kind, (_, url, _, _) in RESOLVERS.items():
+        req = urllib.request.Request(url + "?dns=" + param, headers={"Accept": "application/dns-message", "User-Agent": "KariScript-DoH-Test/1.0"})
         with urllib.request.urlopen(req, timeout=12, context=ctx) as r:
             body = r.read(65536)
             if r.status != 200 or r.headers.get_content_type() != "application/dns-message" or len(body) < 12:

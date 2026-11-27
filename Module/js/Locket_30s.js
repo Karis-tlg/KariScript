@@ -183,29 +183,28 @@ var AI_PROMPTS = {
 if (typeof $response === "undefined" || $response === null) {
   var reqUrl = (typeof $request !== "undefined" && $request && $request.url) ? $request.url : "";
 
-  // 1. Mock HTTP 200 cho Photobooth 4-shot (Triệt tiêu lỗi 422 trên Shadowrocket)
+  var isQuanX = (typeof $task !== "undefined");
+  function doneMock200(bodyObj) {
+    var hdrs = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate" };
+    var bodyStr = JSON.stringify(bodyObj);
+    if (isQuanX) {
+      $done({ status: "HTTP/1.1 200 OK", headers: hdrs, body: bodyStr });
+    } else {
+      $done({ response: { status: 200, headers: hdrs, body: bodyStr } });
+    }
+  }
+
+  // 1. Mock HTTP 200 cho Photobooth 4-shot (Triệt tiêu lỗi 422 trên Shadowrocket/QX)
   if (reqUrl.includes("photoboothMoment") || reqUrl.includes("photobooth")) {
-    $done({
-      response: {
-        status: 200,
-        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate" },
-        body: JSON.stringify({ result: { success: true, status: 200 } })
-      }
-    });
+    doneMock200({ result: { success: true, status: 200 } });
     return;
   }
 
   // 2. Mock HTTP 200 cho changeProfileInfo (Chặn đổi profile gãy badge Gold)
   if (reqUrl.includes("changeProfileInfo")) {
-    $done({
-      response: {
-        status: 200,
-        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate" },
-        body: JSON.stringify({
-          data: { badge: "locket_gold", badge_tier: "gold", is_gold: true, success: true },
-          result: { badge: "locket_gold", badge_tier: "gold", is_gold: true, success: true }
-        })
-      }
+    doneMock200({
+      data: { badge: "locket_gold", badge_tier: "gold", is_gold: true, success: true },
+      result: { badge: "locket_gold", badge_tier: "gold", is_gold: true, success: true }
     });
     return;
   }
@@ -4745,7 +4744,7 @@ if (typeof $response === "undefined" || $response === null) {
       delete h["Last-Modified"];
       delete h["last-modified"];
       // Bắt buộc trả về ETag mới để RCNConfigSettings.m cập nhật lastETagUpdateTime -> FIRRemoteConfig.m kích hoạt (activate) ngay lập tức!
-      h["etag"] = '"anhtu-v315-' + out.body.length.toString(16) + '"';
+      h["etag"] = '"kariscript-locket-' + out.body.length.toString(16) + '"';
       out.headers = h;
     } catch (e) {}
     $done(out);
