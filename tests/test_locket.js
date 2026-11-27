@@ -19,7 +19,7 @@ console.log('  [PASS] Asset frame_20_10.png (1080x1080 RGBA PNG)');
 
 const fn30s = new Function('$request', '$response', '$done', '$task', locket30s);
 
-// 2. Locket_30s.js - Firebase Remote Config response (NO_CHANGE -> UPDATE, empty body fallback, ETag)
+// 2. Locket_30s.js - Firebase Remote Config response
 let res = null;
 fn30s(
   { url: 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch', headers: {} },
@@ -37,7 +37,11 @@ assert(JSON.parse(fb.entries.widget_frame_event).url.includes('Karis-tlg/KariScr
 assert(!locket30s.includes('K4Z3X0R/NguyenNgocAnhTu'), 'Locket_30s.js still contains upstream repo URL');
 console.log('  [PASS] Locket_30s.js Firebase Remote Config (60s, 4K, ETag, Karis-tlg URL)');
 
-// 3. Locket_30s.js - Request phase: Surge/Shadowrocket vs Quantumult X ($task)
+// 3. Locket_30s.js - Request phase (clean no-op, Shadowrocket + Quantumult X + AI filter remap)
+let noopReq = null;
+fn30s({ url: 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch', headers: { 'Content-Type': 'application/json' }, body: '{}' }, undefined, (v) => { noopReq = v; }, undefined);
+assert.deepStrictEqual(noopReq, {}, 'Unchanged request must return $done({})');
+
 let srMock = null;
 fn30s({ url: 'https://us-central1-locket-4252a.cloudfunctions.net/photoboothMoment', headers: {} }, undefined, (v) => { srMock = v; }, undefined);
 assert.strictEqual(srMock.response.status, 200);
@@ -56,9 +60,9 @@ fn30s(
 );
 assert.strictEqual(filterReqOut.headers['If-None-Match'], undefined);
 assert.strictEqual(JSON.parse(filterReqOut.body).data.sticker_id, 'disco_lights');
-console.log('  [PASS] Locket_30s.js Request phase (Shadowrocket + Quantumult X + AI filter remap)');
+console.log('  [PASS] Locket_30s.js Request phase (no-op clean, Shadowrocket + QX + AI filter)');
 
-// 4. Locket_30s.js - Response phase: generateFilteredImage 402 bypass & getUser badge injection
+// 4. Locket_30s.js - Response phase: generateFilteredImage, fetchUserV2, and non-JSON fail-safe
 let filterResOut = null;
 fn30s(
   { url: 'https://us-central1-locket-4252a.cloudfunctions.net/generateFilteredImage', headers: {} },
@@ -69,32 +73,53 @@ fn30s(
 assert.strictEqual(filterResOut.status, 200);
 assert.strictEqual(JSON.parse(filterResOut.body).result.unlocked, true);
 
-let userResOut = null;
+let fetchUserOut = null;
 fn30s(
-  { url: 'https://api.locketcamera.com/getUser', headers: {} },
-  { status: 200, headers: {}, body: JSON.stringify({ result: { uid: 'u123', username: 'karis' } }) },
-  (v) => { userResOut = v; },
+  { url: 'https://api.locketcamera.com/fetchUserV2', headers: {} },
+  { status: 200, headers: {}, body: JSON.stringify({ result: { data: { uid: 'u123', username: 'karis', badge: null }, status: 200 } }) },
+  (v) => { fetchUserOut = v; },
   undefined
 );
-assert.strictEqual(JSON.parse(userResOut.body).result.badge, 'locket_gold');
-assert.strictEqual(JSON.parse(userResOut.body).result.is_gold, true);
-console.log('  [PASS] Locket_30s.js Response phase (402 paywall bypass & Gold badge injection)');
+assert.strictEqual(JSON.parse(fetchUserOut.body).result.data.badge, 'locket_gold');
+assert.strictEqual(JSON.parse(fetchUserOut.body).result.data.is_gold, true);
 
-// 5. Locket_Gold.js - Request, Response, and Malformed/Non-subscriber fail-safe
+let nonJsonLocketOut = null;
+fn30s(
+  { url: 'https://api.locketcamera.com/users/u123', headers: {} },
+  { status: 401, headers: {}, body: 'Unauthorized' },
+  (v) => { nonJsonLocketOut = v; },
+  undefined
+);
+assert.deepStrictEqual(nonJsonLocketOut, {}, 'Non-JSON api.locketcamera.com must fail-safe to $done({}), never fall through to Firebase config');
+console.log('  [PASS] Locket_30s.js Response phase (402 bypass, fetchUserV2 Gold badge & fail-safe)');
+
+// 5. Locket_Gold.js - Request, Subscribers, Mapping, Offerings, and Fail-safe
 const fnGold = new Function('$request', '$response', '$done', locketGold);
 let goldReq = null;
 fnGold({ url: 'https://api.revenuecat.com/v1/subscribers/u1', headers: { 'If-None-Match': '"abc"', 'X-RevenueCat-ETag': 'xyz' } }, undefined, (v) => { goldReq = v; });
 assert.strictEqual(goldReq.headers['If-None-Match'], undefined);
 assert.strictEqual(goldReq.headers['X-RevenueCat-ETag'], undefined);
 
+let goldNoopReq = null;
+fnGold({ url: 'https://api.revenuecat.com/v1/subscribers/u1', headers: { 'User-Agent': 'Locket/1.144.0' } }, undefined, (v) => { goldNoopReq = v; });
+assert.deepStrictEqual(goldNoopReq, {});
+
 let badRes = null;
 fnGold({ url: 'https://api.revenuecat.com/v1/subscribers/u1' }, { status: 500, body: 'not-json' }, (v) => { badRes = v; });
 assert.deepStrictEqual(badRes, {});
 
+let mapRes = null;
+fnGold({ url: 'https://api.revenuecat.com/v1/product_entitlement_mapping' }, { status: 200, headers: {}, body: '{}' }, (v) => { mapRes = v; });
+assert(JSON.parse(mapRes.body).product_entitlement_mapping.locket_1600_1y.entitlements.includes('Gold'));
+
+let offRes = null;
+fnGold({ url: 'https://api.revenuecat.com/v1/subscribers/u1/offerings' }, { status: 200, headers: {}, body: '{"offerings":[]}' }, (v) => { offRes = v; });
+assert.strictEqual(JSON.parse(offRes.body).current_offering_id, 'default');
+
 let goldRes = null;
 fnGold(
-  { url: 'https://api.revenuecat.com/v1/subscribers/u1', headers: { 'User-Agent': 'Locket/1.144.0' } },
-  { status: 200, headers: { ETag: '"123"' }, body: JSON.stringify({ subscriber: { original_app_user_id: 'real_uid_99', entitlements: { old: { expires_date: '2020-01-01T00:00:00Z' } }, subscriptions: {} } }) },
+  { url: 'https://api.revenuecat.com/v1/subscribers/u1?foo=1', headers: { 'User-Agent': 'Locket/1.144.0' } },
+  { status: 200, headers: { ETag: '"123"' }, body: "while(1);\n" + JSON.stringify({ subscriber: { original_app_user_id: 'real_uid_99', entitlements: { old: { expires_date: '2020-01-01T00:00:00Z' } }, subscriptions: {} } }) },
   (v) => { goldRes = v; }
 );
 const rc = JSON.parse(goldRes.body);
@@ -103,7 +128,8 @@ assert.strictEqual(rc.subscriber.entitlements.old, undefined);
 assert.strictEqual(rc.subscriber.entitlements.Gold.ownership_type, 'PURCHASED');
 assert.strictEqual(rc.subscriber.entitlements.Gold.expires_date, '2099-12-31T23:59:59Z');
 assert.strictEqual(rc.subscriber.subscriptions.locket_1600_1y.is_sandbox, false);
+assert.strictEqual(rc.subscriber.subscriptions.locket_199_1m.product_identifier, 'locket_199_1m');
 assert.strictEqual(rc.subscriber.subscriber_attributes.locket_gold_badge.value, 'true');
 assert.strictEqual(goldRes.headers['Cache-Control'], 'no-store, no-cache, must-revalidate');
-console.log('  [PASS] Locket_Gold.js RevenueCat request, response & fail-safe');
+console.log('  [PASS] Locket_Gold.js RevenueCat request, response, mapping, offerings & fail-safe');
 console.log('ALL LOCKET TESTS PASSED');

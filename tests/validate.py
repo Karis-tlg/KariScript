@@ -29,6 +29,9 @@ REQUIRED_HOSTS = [
 
 TEST_URLS = {
     "rc_req": "https://api.revenuecat.com/v1/subscribers/user_123",
+    "rc_query": "https://api.revenuecat.com/v1/subscribers/user_123?app=locket",
+    "rc_offerings": "https://api.revenuecat.com/v1/subscribers/user_123/offerings",
+    "rc_mapping": "https://api.revenuecat.com/v1/product_entitlement_mapping",
     "rc_receipts": "https://api.revenuecat.com/v1/receipts",
     "rc_backup": "https://api.rc-backup.com/v1/subscribers/user_123",
     "fb_fetch": "https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch",
@@ -36,6 +39,7 @@ TEST_URLS = {
     "ai_req": "https://us-central1-locket-4252a.cloudfunctions.net/generateFilteredImage",
     "pb_req": "https://us-central1-locket-4252a.cloudfunctions.net/photoboothMoment",
     "prof_req": "https://api.locketcamera.com/changeProfileInfo",
+    "fetch_user": "https://api.locketcamera.com/fetchUserV2",
     "user_resp": "https://api.locketcamera.com/getUser",
 }
 
@@ -47,6 +51,8 @@ for name in EXPECTED_MODULES:
     txt = p.read_text(encoding="utf-8")
     if "K4Z3X0R" in txt or "NguyenNgocAnhTu" in txt:
         errors.append(f"{name}: contains upstream K4Z3X0R/NguyenNgocAnhTu reference")
+    if "*.locketcamera.com" in txt:
+        errors.append(f"{name}: wildcard *.locketcamera.com should not be MITM'd")
     if "Karis-tlg/KariScript/main/Module/js/Locket_30s.js" not in txt:
         errors.append(f"{name}: missing Locket_30s.js URL")
     if "Karis-tlg/KariScript/main/Module/js/Locket_Gold.js" not in txt:

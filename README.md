@@ -2,7 +2,8 @@
 
 Kho mã nguồn tách riêng **Locket Gold** sang `Karis-tlg/KariScript`, đi kèm **KariScript DNS Portal** cấp phát cấu hình DNS over HTTPS (`.mobileconfig`) miễn phí và an toàn cho iOS/iPadOS.
 
-- **Web Portal (GitHub Pages)**: https://karis-tlg.github.io/KariScript/
+- `dns-portal/` — Trình tạo `.mobileconfig` DNS over HTTPS công cộng (Cloudflare `1.1.1.1`, AdGuard `94.140.14.14`, Control D `76.76.2.2` — **chỉ đổi DNS**, không cài Root CA, không mở khóa Locket Gold).
+- `locket-dns-server/` — Máy chủ tự host DoH + Mock HTTPS (cổng `443` + Root CA tự sinh) để mở khóa Locket Gold qua `.mobileconfig` (yêu cầu chạy trên VPS có Public IPv4 mở trực tiếp cổng TCP `443`).
 
 ## 1. Cấu hình DNS over HTTPS (`.mobileconfig`)
 

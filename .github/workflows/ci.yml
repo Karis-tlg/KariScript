@@ -24,3 +24,5 @@ jobs:
         run: python tests/validate.py
       - name: Run DNS Portal Unit & Live DoH Tests
         run: python dns-portal/test_dns.py --live
+      - name: Run Self-Hosted Locket DoH & HTTPS Mock Tests
+        run: python locket-dns-server/test_dns_server.py

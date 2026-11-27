@@ -210,6 +210,7 @@ if (typeof $response === "undefined" || $response === null) {
   }
 
   // 3. Remap Filter ID & Inject Prompt cho generateFilteredImage (nếu có body)
+  var bodyModified = false;
   if (reqUrl.includes("generateFilteredImage") && typeof $request !== "undefined" && $request && $request.body) {
     try {
       var reqObj = JSON.parse($request.body);
@@ -232,20 +233,31 @@ if (typeof $response === "undefined" || $response === null) {
         if ("filterType" in dataNode) dataNode.filterType = "normal";
       }
       $request.body = JSON.stringify(reqObj);
+      bodyModified = true;
     } catch (e) {}
   }
 
   var reqHeaders = (typeof $request !== "undefined" && $request && $request.headers) ? Object.assign({}, $request.headers) : {};
-  delete reqHeaders["If-None-Match"];
-  delete reqHeaders["if-none-match"];
-  delete reqHeaders["If-Modified-Since"];
-  delete reqHeaders["if-modified-since"];
-  delete reqHeaders["x-goog-if-none-match"];
-  delete reqHeaders["X-Goog-If-None-Match"];
-  delete reqHeaders["x-revenuecat-etag"];
-  delete reqHeaders["X-RevenueCat-ETag"];
-  var reqResult = { headers: reqHeaders };
-  if (typeof $request !== "undefined" && $request && $request.body) {
+  var stripKeys = [
+    "If-None-Match", "if-none-match",
+    "If-Modified-Since", "if-modified-since",
+    "x-goog-if-none-match", "X-Goog-If-None-Match",
+    "x-revenuecat-etag", "X-RevenueCat-ETag"
+  ];
+  var headersModified = false;
+  for (var si = 0; si < stripKeys.length; si++) {
+    if (stripKeys[si] in reqHeaders) {
+      delete reqHeaders[stripKeys[si]];
+      headersModified = true;
+    }
+  }
+  if (!headersModified && !bodyModified) {
+    $done({});
+    return;
+  }
+  var reqResult = {};
+  if (headersModified) reqResult.headers = reqHeaders;
+  if (bodyModified && typeof $request !== "undefined" && $request && $request.body) {
     reqResult.body = $request.body;
   }
   $done(reqResult);
@@ -297,38 +309,45 @@ if (typeof $response === "undefined" || $response === null) {
     return;
   }
 
-  // 2. Mở khóa Huy hiệu Profile Gold & Thông tin User (users / profiles / getUser / changeProfileInfo)
-  if (!reqUrl.includes("firebaseremoteconfig") && (reqUrl.includes("changeProfileInfo") || reqUrl.includes("locketcamera.com") || reqUrl.includes("getUser") || reqUrl.includes("/users/") || reqUrl.includes("/profiles/"))) {
+  // 2. Mở khóa Huy hiệu Profile Gold & Thông tin User (fetchUserV2 / getUser / users / profiles / changeProfileInfo)
+  if (!reqUrl.includes("firebaseremoteconfig") && (reqUrl.includes("changeProfileInfo") || reqUrl.includes("locketcamera.com") || reqUrl.includes("fetchUser") || reqUrl.includes("getUser") || reqUrl.includes("/users/") || reqUrl.includes("/profiles/"))) {
     var userObj = null;
     try {
       userObj = JSON.parse(rawBody);
     } catch (e) { userObj = null; }
 
-    if (userObj && typeof userObj === "object") {
-      function injectBadge(node) {
-        if (!node || typeof node !== "object") return;
-        if ("badge" in node || "uid" in node || "username" in node || "first_name" in node || "phone_number" in node) {
-          node.badge = "locket_gold";
-          node.badge_tier = "gold";
-          node.is_gold = true;
-          node.show_badge = true;
-        }
-        for (var k in node) {
-          if (Object.prototype.hasOwnProperty.call(node, k) && typeof node[k] === "object" && node[k] !== null) {
-            injectBadge(node[k]);
-          }
-        }
-      }
-      injectBadge(userObj);
-      var uh = ($response && $response.headers) ? Object.assign({}, $response.headers) : {};
-      uh["Content-Type"] = "application/json; charset=utf-8";
-      uh["Cache-Control"] = "no-store, no-cache, must-revalidate";
-      delete uh["Content-Length"]; delete uh["content-length"];
-      delete uh["Content-Encoding"]; delete uh["content-encoding"];
-      delete uh["Transfer-Encoding"]; delete uh["transfer-encoding"];
-      $done({ status: 200, headers: uh, body: JSON.stringify(userObj) });
+    if (!userObj || typeof userObj !== "object" || Array.isArray(userObj)) {
+      $done({});
       return;
     }
+
+    function injectBadge(node) {
+      if (!node || typeof node !== "object") return;
+      if ("badge" in node || "uid" in node || "username" in node || "first_name" in node || "phone_number" in node) {
+        node.badge = "locket_gold";
+        node.badge_tier = "gold";
+        node.is_gold = true;
+        node.show_badge = true;
+      }
+      for (var k in node) {
+        if (Object.prototype.hasOwnProperty.call(node, k) && typeof node[k] === "object" && node[k] !== null) {
+          injectBadge(node[k]);
+        }
+      }
+    }
+    injectBadge(userObj);
+    var uh = ($response && $response.headers) ? Object.assign({}, $response.headers) : {};
+    uh["Content-Type"] = "application/json; charset=utf-8";
+    uh["Cache-Control"] = "no-store, no-cache, must-revalidate";
+    delete uh["Content-Length"]; delete uh["content-length"];
+    delete uh["Content-Encoding"]; delete uh["content-encoding"];
+    delete uh["Transfer-Encoding"]; delete uh["transfer-encoding"];
+    var userOut = { headers: uh, body: JSON.stringify(userObj) };
+    if (reqUrl.includes("changeProfileInfo")) {
+      userOut.status = 200;
+    }
+    $done(userOut);
+    return;
   }
 
   var obj = null;
