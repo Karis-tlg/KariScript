@@ -1,31 +1,22 @@
 {
-  "widget_frame_event": {"uid": "vietnam_women_day_20_10", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frame_20_10.png", "use_local_time_zone": true, "placement": "below", "start_at": "2020-01-01T00:00:00", "end_at": "2099-12-31T23:59:59"},
+  "widget_frame_event": {"uid": "vietnam_women_day_20_10", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frame_20_10.png", "use_local_time_zone": true, "placement": "below", "start_at": "2020-01-01T00:00:00", "end_at": "2038-10-18T23:59:59", "custom_widget_frames": []},
   "widget_frames_config": {
     "enabled": true,
     "allow_custom_frames": true,
     "unlock_all_styles": true,
     "default_style": "vietnam_women_day_20_10",
     "styles": [
-      {
-        "id": "vietnam_women_day_20_10",
-        "name": "🌸 20-10 Ngày Phụ Nữ Việt Nam",
-        "border_style": "pink_floral_ribbon",
-        "crown_badge": false,
-        "badge_text": "20-10",
-        "corner_radius": 28,
-        "glow_effect": true,
-        "glow_color": "#FFB6C1",
-        "overlay_asset": "vietnam_women_day_20_10",
-        "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frame_20_10.png"
-      },
-      {"id": "royal_gold_vip", "name": "👑 VIP Royal Gold", "border_style": "ornate_gold", "crown_badge": true, "badge_text": "VIP", "corner_radius": 28, "glow_effect": true, "glow_color": "#FFD700", "overlay_asset": "royal_crown_frame"},
-      {"id": "halloween_spooky", "name": "🎃 Halloween Spooky Night", "border_style": "spooky_pumpkin_bat", "crown_badge": false, "badge_text": "Halloween", "corner_radius": 28, "glow_effect": true, "glow_color": "#FF7518", "overlay_asset": "halloween_frame"},
-      {"id": "merry_christmas", "name": "🎄 Giáng Sinh Tuyết Rơi", "border_style": "christmas_snow_pine", "crown_badge": false, "badge_text": "Noel", "corner_radius": 28, "glow_effect": true, "glow_color": "#00FF7F", "overlay_asset": "christmas_frame"},
-      {"id": "sweet_valentine", "name": "💖 Sweet Valentine Trái Tim", "border_style": "sweet_love_heart", "crown_badge": false, "badge_text": "Valentine", "corner_radius": 28, "glow_effect": true, "glow_color": "#FF69B4", "overlay_asset": "valentine_frame"},
-      {"id": "cyberpunk_neon", "name": "⚡ Cyberpunk Neon Dark", "border_style": "cyber_neon_glow", "crown_badge": false, "badge_text": "Cyber", "corner_radius": 28, "glow_effect": true, "glow_color": "#00FFFF", "overlay_asset": "cyberpunk_frame"},
-      {"id": "midautumn_festival", "name": "🥮 Tết Trung Thu Đoàn Viên", "border_style": "lantern_moon", "crown_badge": false, "badge_text": "Trung Thu", "corner_radius": 28, "glow_effect": true, "glow_color": "#FFA500", "overlay_asset": "midautumn_frame"}
+      {"id": "vietnam_women_day_20_10", "name": "🌸 20-10 Ngày Phụ Nữ Việt Nam", "border_style": "pink_floral_ribbon", "crown_badge": false, "badge_text": "20-10", "corner_radius": 28, "glow_effect": true, "glow_color": "#FFB6C1", "overlay_asset": "vietnam_women_day_20_10", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frame_20_10.png"},
+      {"id": "royal_gold_vip", "name": "👑 VIP Royal Gold", "border_style": "ornate_gold", "crown_badge": true, "badge_text": "VIP", "corner_radius": 28, "glow_effect": true, "glow_color": "#FFD700", "overlay_asset": "royal_crown_frame", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frames/royal_gold_vip.png"},
+      {"id": "halloween_spooky", "name": "🎃 Halloween Spooky Night", "border_style": "spooky_pumpkin_bat", "crown_badge": false, "badge_text": "Halloween", "corner_radius": 28, "glow_effect": true, "glow_color": "#FF7518", "overlay_asset": "halloween_frame", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frames/halloween_spooky.png"},
+      {"id": "merry_christmas", "name": "🎄 Giáng Sinh Tuyết Rơi", "border_style": "christmas_snow_pine", "crown_badge": false, "badge_text": "Noel", "corner_radius": 28, "glow_effect": true, "glow_color": "#00FF7F", "overlay_asset": "christmas_frame", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frames/merry_christmas.png"},
+      {"id": "sweet_valentine", "name": "💖 Sweet Valentine Trái Tim", "border_style": "sweet_love_heart", "crown_badge": false, "badge_text": "Valentine", "corner_radius": 28, "glow_effect": true, "glow_color": "#FF69B4", "overlay_asset": "valentine_frame", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frames/sweet_valentine.png"},
+      {"id": "cyberpunk_neon", "name": "⚡ Cyberpunk Neon Dark", "border_style": "cyber_neon_glow", "crown_badge": false, "badge_text": "Cyber", "corner_radius": 28, "glow_effect": true, "glow_color": "#00FFFF", "overlay_asset": "cyberpunk_frame", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frames/cyberpunk_neon.png"},
+      {"id": "midautumn_festival", "name": "🥮 Tết Trung Thu Đoàn Viên", "border_style": "lantern_moon", "crown_badge": false, "badge_text": "Trung Thu", "corner_radius": 28, "glow_effect": true, "glow_color": "#FFA500", "overlay_asset": "midautumn_frame", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frames/midautumn_festival.png"},
+      {"id": "y2k_silver_holo", "name": "💿 Y2K Silver Chrome", "border_style": "y2k_chrome", "crown_badge": false, "badge_text": "Y2K", "corner_radius": 28, "glow_effect": true, "glow_color": "#E0E7FF", "overlay_asset": "y2k_silver_holo", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frames/y2k_silver_holo.png"},
+      {"id": "pastel_vien_ren", "name": "🎀 Pastel Viền Ren", "border_style": "pastel_lace", "crown_badge": false, "badge_text": "Cute", "corner_radius": 28, "glow_effect": true, "glow_color": "#F472B6", "overlay_asset": "pastel_vien_ren", "url": "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets/frames/pastel_vien_ren.png"}
     ]
   },
-  "widget_frame_styles": ["vietnam_women_day_20_10", "royal_gold_vip", "halloween_spooky", "merry_christmas", "sweet_valentine", "cyberpunk_neon", "midautumn_festival", "gold_luxury", "classic"],
+  "widget_frame_styles": ["vietnam_women_day_20_10", "royal_gold_vip", "halloween_spooky", "merry_christmas", "sweet_valentine", "cyberpunk_neon", "midautumn_festival", "y2k_silver_holo", "pastel_vien_ren", "gold_luxury", "classic"],
   "seasonal_frames_config": {"enabled": true, "auto_rotate": false, "override_default": true, "current_season_theme": "vietnam_women_day_20_10"}
 }

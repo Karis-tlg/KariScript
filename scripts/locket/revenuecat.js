@@ -53,6 +53,10 @@
   ];
   var LOCKET_CORE_ENTS = ["Gold", "gold", "locket_gold", "premium", "pro", "all_access"];
   var LOCKET_FILTER_ENTS = [
+    "custom_widget_frames", "camera_theme", "app_icon_picker", "camera_roll",
+    "locket_views", "long_captions", "longer_video", "unlimited_friends",
+    "priority_support", "profile_badge", "remove_ads", "video", "streak_recovery",
+    "camera_filter_sheet", "widget_frame_event",
     "custom_filters", "custom_filter", "allows_custom_filters",
     "create_look", "create_looks", "ai_looks", "ai_look", "ai_filters", "ai_filter",
     "looks", "look", "makeover", "appearance", "custom_appearance",
