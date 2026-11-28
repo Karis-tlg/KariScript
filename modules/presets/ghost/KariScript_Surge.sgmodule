@@ -1,6 +1,6 @@
 #!name=KariScript • Locket Gold (Surge [ghost])
 #!desc=Universal RevenueCat + Locket Gold Unlocker by Karis-tlg (AGPL-3.0)
-#!version=2.5.1
+#!version=2.5.2
 #!author=Karis-tlg
 #!homepage=https://github.com/Karis-tlg/KariScript
 #!system=ios
@@ -66,15 +66,15 @@ DOMAIN,api2.amplitude.com,REJECT
 ^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|offerings|product_entitlement_mapping).* header-del If-Modified-Since
 
 [Script]
-RC_Req = type=http-request, pattern=^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.1, timeout=60
-RC_Resp = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.1, requires-body=1, max-size=-1, timeout=60
-RC_Backup = type=http-response, pattern=^https:\/\/api\.rc-backup\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.1, requires-body=1, max-size=-1, timeout=60
-Locket_RCReq = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.1, timeout=60
-Locket_RC = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.1, requires-body=1, max-size=-1, timeout=60
-Locket_RT = type=http-response, pattern=^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.1, requires-body=1, max-size=-1, timeout=60
-Locket_CFBridge = type=http-request, pattern=^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.1, requires-body=1, max-size=-1, timeout=60
-Locket_APIReq = type=http-request, pattern=^https?:\/\/api\.locketcamera\.com\/(generateFilteredImage|photoboothMoment|photobooth|markAsRead)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.1, requires-body=1, max-size=-1, timeout=60
-Locket_APIRes = type=http-response, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|getFilters|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.1, requires-body=1, max-size=-1, timeout=60
+RC_Req = type=http-request, pattern=^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.2, timeout=60
+RC_Resp = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.2, requires-body=1, max-size=-1, timeout=60
+RC_Backup = type=http-response, pattern=^https:\/\/api\.rc-backup\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.2, requires-body=1, max-size=-1, timeout=60
+Locket_RCReq = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2, timeout=60
+Locket_RC = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2, requires-body=1, max-size=-1, timeout=60
+Locket_RT = type=http-response, pattern=^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2, requires-body=1, max-size=-1, timeout=60
+Locket_CFBridge = type=http-request, pattern=^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2, requires-body=1, max-size=-1, timeout=60
+Locket_APIReq = type=http-request, pattern=^https?:\/\/api\.locketcamera\.com\/(generateFilteredImage|photoboothMoment|photobooth|markAsRead)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2, requires-body=1, max-size=-1, timeout=60
+Locket_APIRes = type=http-response, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|getFilters|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2, requires-body=1, max-size=-1, timeout=60
 
 [MITM]
 enable = true

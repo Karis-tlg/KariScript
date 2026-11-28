@@ -77,10 +77,30 @@
 
   var LOCKET_CORE_PRODS = [
     "locket_1600_1y",
+    "locket_2400_1y",
     "locket_3600_1y",
+    "locket_3600_1y_yearly_trial",
+    "locket_4800_1y",
+    "locket_6000_1y",
+    "locket_800_1y",
+    "locket_1000_1y_only",
+    "locket_1500_1y_only",
+    "locket_2000_1y_only",
     "locket_gold_yearly",
     "locket_gold_monthly",
+    "locket_099_1m",
+    "locket_099_1m_only",
     "locket_199_1m",
+    "locket_199_1m_only",
+    "locket_299_1m",
+    "locket_299_1m_only",
+    "locket_399_1m",
+    "locket_399_1m_only",
+    "locket_399_1m_yearly_trial",
+    "locket_499_1m",
+    "locket_499_1m_only",
+    "locket_599_1m",
+    "locket_599_1m_only",
     "com.locket.gold.premium.yearly"
   ];
   var LOCKET_FILTER_PRODS = [
@@ -173,6 +193,7 @@
     delete h["Last-Modified"]; delete h["last-modified"];
     delete h["X-RevenueCat-ETag"]; delete h["x-revenuecat-etag"];
     delete h["X-RevenueCat-Signature"]; delete h["x-revenuecat-signature"];
+    delete h["X-Signature"]; delete h["x-signature"];
     delete h["X-RevenueCat-Request-Time"]; delete h["x-revenuecat-request-time"];
     delete h["X-RevenueCat-Nonce"]; delete h["x-revenuecat-nonce"];
     delete h["If-None-Match"]; delete h["if-none-match"];
