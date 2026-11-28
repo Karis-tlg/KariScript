@@ -1,14 +1,19 @@
-"""Local preview / origin for the DNS-only portal. Bind to loopback by default."""
+"""Local preview / origin for the KariScript DNS & Locket portal."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from profiles import PUBLIC, RESOLVERS, build
 
-ROUTES = {"/": ("index.html", "text/html; charset=utf-8"),
-          "/index.html": ("index.html", "text/html; charset=utf-8")}
-ROUTES.update({"/profiles/kariscript-" + k + ".mobileconfig":
-               ("profiles/kariscript-" + k + ".mobileconfig", "application/x-apple-aspen-config")
-               for k in RESOLVERS})
+ROUTES = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/index.html": ("index.html", "text/html; charset=utf-8"),
+}
+ROUTES.update({
+    "/profiles/kariscript-" + k + ".mobileconfig":
+    ("profiles/kariscript-" + k + ".mobileconfig", "application/x-apple-aspen-config")
+    for k in RESOLVERS
+})
+
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "KariScriptDNS"
@@ -37,7 +42,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+        )
         if status == 200 and path.endswith(".mobileconfig"):
             self.send_header("Content-Disposition", 'attachment; filename="' + path.rsplit("/", 1)[1] + '"')
         self.end_headers()
@@ -50,6 +58,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.respond(True)
 
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bind", default="127.0.0.1")
@@ -59,6 +68,7 @@ def main():
     with ThreadingHTTPServer((args.bind, args.port), Handler) as server:
         print(f"Portal: http://{args.bind}:{args.port}/", flush=True)
         server.serve_forever()
+
 
 if __name__ == "__main__":
     main()

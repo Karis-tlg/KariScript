@@ -20,7 +20,7 @@
 				<string>https://dns.adguard-dns.com/dns-query</string>
 			</dict>
 			<key>PayloadDisplayName</key>
-			<string>KariScript — DNS chặn quảng cáo (AdGuard)</string>
+			<string>KariScript — Locket Gold DNS</string>
 			<key>PayloadIdentifier</key>
 			<string>io.github.karis-tlg.kariscript.dns.resolver</string>
 			<key>PayloadType</key>
@@ -34,9 +34,9 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>DNS over HTTPS qua AdGuard DNS; chặn quảng cáo, tracker &amp; phishing toàn hệ thống.</string>
+	<string>DNS over HTTPS (AdGuard DoH); không cài CA hoặc proxy.</string>
 	<key>PayloadDisplayName</key>
-	<string>KariScript — DNS chặn quảng cáo (AdGuard)</string>
+	<string>KariScript — Locket Gold DNS</string>
 	<key>PayloadIdentifier</key>
 	<string>io.github.karis-tlg.kariscript.dns</string>
 	<key>PayloadOrganization</key>

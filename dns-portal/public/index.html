@@ -4,105 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>KariScript · DNS &amp; Locket Module Portal</title>
+<title>KariScript · Locket Gold</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--ink:#f1f5ff;--muted:#a6b4cc;--accent:#a9d8ff;--gold:#ffd166;--border:#2d3a53}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#1b3452,var(--bg) 60%);color:var(--ink);font:16px/1.6 system-ui,-apple-system,sans-serif}main{width:min(960px,100%);margin:auto;padding:44px 20px}header{margin-bottom:32px}.brand{font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--accent)}h1{font-size:clamp(32px,6.5vw,56px);letter-spacing:-.04em;line-height:1.08;margin:14px 0}h2{font-size:20px;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px;color:var(--gold)}p{color:var(--muted);margin:8px 0 14px}.section-title{margin:36px 0 14px;font-size:22px;letter-spacing:-.02em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}.card,.help{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px}.tag{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em}.tag-gold{color:var(--gold)}.card p{min-height:48px;font-size:14px}.download{display:block;text-align:center;background:var(--accent);color:#0b1629;border-radius:12px;padding:12px 14px;text-decoration:none;font-weight:750;margin-top:16px}.download-gold{background:var(--gold);color:#1a1400}.download:focus-visible{outline:3px solid white;outline-offset:4px}.mod-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}.mod-item{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}.mod-url{display:block;margin-top:8px;padding:8px 10px;background:#0b1020;border:1px solid var(--border);border-radius:8px;font:12px/1.4 ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere;user-select:all}.btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btn-sm{flex:1;text-align:center;padding:8px 10px;border-radius:8px;background:#22314d;color:var(--accent);text-decoration:none;font-size:13px;font-weight:650}.help{margin-top:20px}.help ol{padding-left:22px;color:var(--muted);font-size:14px}.note{font-size:13px}.endpoint{overflow-wrap:anywhere;font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}footer{margin-top:32px;color:var(--muted);font-size:13px}a{color:var(--accent)}@media(max-width:500px){main{padding-top:26px}.card p{min-height:0}}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--ink:#f1f5ff;--muted:#9aa8c2;--accent:#a9d8ff;--gold:#ffd166;--border:#2d3a53}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 0,#1b3452,var(--bg) 65%);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{width:min(460px,100%);display:flex;flex-direction:column;gap:14px}
+header{text-align:center;margin-bottom:4px}
+.brand{font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--gold)}
+h1{font-size:28px;letter-spacing:-.03em;margin:6px 0 4px}
+.sub{margin:0;color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px}
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:13px 14px;font:650 15px/1.2 inherit;text-decoration:none;cursor:pointer}
+.btn-gold{background:var(--gold);color:#1a1400}
+.btn-blue{background:var(--accent);color:#0b1629}
+.btn-ghost{background:#1f2b44;color:var(--ink);font-size:13px;padding:10px 12px}
+select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:#0b1020;color:var(--ink);font:inherit;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.hint{margin:10px 0 0;color:var(--muted);font-size:12px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:4px}
+a{color:var(--accent);text-decoration:none}
 </style>
 </head>
-<body><main>
-<header>
-  <div class="brand">KARISCRIPT · PORTAL</div>
-  <h1>DNS over HTTPS &amp;<br>Locket Standalone Modules.</h1>
-  <p>Tải cấu hình DNS <code>.mobileconfig</code> an toàn cho iPhone/iPad (không cài Root CA, không MITM) hoặc cài đặt module Locket độc lập cho ứng dụng Proxy.</p>
-</header>
+<body>
+<main>
+  <header>
+    <div class="brand">KARISCRIPT</div>
+    <h1>Locket Gold</h1>
+    <p class="sub">Cài nhanh trên iPhone / iPad</p>
+  </header>
 
-<h2 class="section-title">1. Cấu hình DNS iOS / iPadOS (.mobileconfig)</h2>
-<section class="grid" aria-label="Chọn cấu hình DNS">
-  <article class="card">
-    <div class="tag">01 / STANDARD</div>
-    <h2>DNS tiêu chuẩn</h2>
-    <p>Phân giải nhanh và riêng tư qua Cloudflare 1.1.1.1 (DoH), tương thích mọi nhà mạng VN.</p>
-    <div class="endpoint">cloudflare-dns.com · 1.1.1.1</div>
-    <a class="download" href="profiles/kariscript-standard.mobileconfig">Tải DNS Tiêu Chuẩn</a>
-  </article>
-  <article class="card">
-    <div class="tag">02 / ADBLOCK</div>
-    <h2>DNS chặn quảng cáo</h2>
-    <p>Chặn quảng cáo, trình theo dõi (tracker) &amp; tên miền lừa đảo toàn hệ thống qua AdGuard DoH.</p>
-    <div class="endpoint">dns.adguard-dns.com · 94.140.14.14</div>
-    <a class="download" href="profiles/kariscript-adblock.mobileconfig">Tải DNS Chặn Quảng Cáo</a>
-  </article>
-  <article class="card">
-    <div class="tag">03 / SECURITY</div>
-    <h2>DNS bảo vệ &amp; lọc mã độc</h2>
-    <p>Chặn mã độc, phishing, quảng cáo &amp; telemetry qua Control D (P2) DoH tốc độ cao.</p>
-    <div class="endpoint">freedns.controld.com/p2 · 76.76.2.2</div>
-    <a class="download" href="profiles/kariscript-security.mobileconfig">Tải DNS Bảo Vệ</a>
-  </article>
-</section>
+  <section class="card">
+    <div class="label">1 · DNS Locket Gold</div>
+    <a class="btn btn-gold" href="profiles/kariscript-locket-dns.mobileconfig">Tải DNS Locket Gold</a>
+    <p class="hint">Mở bằng Safari &rarr; Cho phép &rarr; Cài đặt hồ sơ</p>
+  </section>
 
-<section class="help">
-  <h2>Hướng dẫn cài .mobileconfig trên iPhone / iPad</h2>
-  <ol>
-    <li>Mở trang này bằng trình duyệt <strong>Safari</strong> và nhấn tải một trong ba cấu hình trên.</li>
-    <li>Nhấn <strong>Cho phép (Allow)</strong> khi Safari hỏi tải về hồ sơ cấu hình.</li>
-    <li>Mở <strong>Cài đặt &gt; Đã tải về hồ sơ</strong> (hoặc <strong>Cài đặt chung &gt; VPN &amp; Quản lý thiết bị</strong>) và nhấn <strong>Cài đặt</strong>.</li>
-    <li>Cấu hình chỉ đổi DNS over HTTPS (không chứa chứng chỉ CA gốc). Các cấu hình dùng chung định danh nên khi cài bản mới sẽ tự thay thế bản cũ.</li>
-  </ol>
-</section>
+  <section class="card">
+    <div class="label">2 · Module Proxy (1-Chạm)</div>
+    <select id="appSelect" aria-label="Chọn ứng dụng Proxy">
+      <option value="shadowrocket">Shadowrocket</option>
+      <option value="surge">Surge</option>
+      <option value="loon">Loon</option>
+      <option value="stash">Stash</option>
+      <option value="egern">Egern</option>
+      <option value="qx">Quantumult X</option>
+      <option value="lancex">LanceX</option>
+    </select>
+    <a id="installBtn" class="btn btn-blue" href="#">Cài 1-Chạm vào Shadowrocket</a>
+    <div class="row">
+      <button id="copyBtn" class="btn btn-ghost" type="button">Copy link module</button>
+      <a id="rawLink" class="btn btn-ghost" href="#" target="_blank" rel="noopener">Mở Raw</a>
+    </div>
+  </section>
 
-<h2 class="section-title">2. KariScript — Locket Gold Standalone Modules</h2>
-<p>Bộ module chỉ tách riêng Locket (<code>Locket_30s.js</code> + <code>Locket_Gold.js</code>) từ kho <a href="https://github.com/Karis-tlg/KariScript">Karis-tlg/KariScript</a>:</p>
-<section class="mod-list" aria-label="Danh sách module Locket">
-  <div class="mod-item">
-    <h3>Shadowrocket</h3>
-    <code class="mod-url">https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Shadowrocket.module</code>
-    <div class="btn-row">
-      <a class="btn-sm" href="shadowrocket://install?module=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Shadowrocket.module">Cài 1-Chạm</a>
-      <a class="btn-sm" href="https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Shadowrocket.module">Mở File Raw</a>
-    </div>
-  </div>
-  <div class="mod-item">
-    <h3>Surge</h3>
-    <code class="mod-url">https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Surge.sgmodule</code>
-    <div class="btn-row">
-      <a class="btn-sm" href="surge:///install-module?url=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Surge.sgmodule">Cài 1-Chạm</a>
-      <a class="btn-sm" href="https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Surge.sgmodule">Mở File Raw</a>
-    </div>
-  </div>
-  <div class="mod-item">
-    <h3>Loon</h3>
-    <code class="mod-url">https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Loon.plugin</code>
-    <div class="btn-row">
-      <a class="btn-sm" href="loon://import?plugin=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Loon.plugin">Cài 1-Chạm</a>
-      <a class="btn-sm" href="https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Loon.plugin">Mở File Raw</a>
-    </div>
-  </div>
-  <div class="mod-item">
-    <h3>Stash</h3>
-    <code class="mod-url">https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Stash.stoverride</code>
-    <div class="btn-row">
-      <a class="btn-sm" href="stash://install-override?url=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Stash.stoverride">Cài 1-Chạm</a>
-      <a class="btn-sm" href="https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Stash.stoverride">Mở File Raw</a>
-    </div>
-  </div>
-  <div class="mod-item">
-    <h3>Egern</h3>
-    <code class="mod-url">https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Egern.yaml</code>
-    <div class="btn-row">
-      <a class="btn-sm" href="egern:/modules/new?url=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Egern.yaml">Cài 1-Chạm</a>
-      <a class="btn-sm" href="https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_Egern.yaml">Mở File Raw</a>
-    </div>
-  </div>
-  <div class="mod-item">
-    <h3>Quantumult X &amp; LanceX</h3>
-    <code class="mod-url">https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_QuantumultX.snippet</code>
-    <div class="btn-row">
-      <a class="btn-sm" href="https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_QuantumultX.snippet">QX Snippet</a>
-      <a class="btn-sm" href="https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/KariScript_Locket_LanceX.module">LanceX Module</a>
-    </div>
-  </div>
-</section>
+  <footer><a href="https://github.com/Karis-tlg/KariScript" target="_blank" rel="noopener">Karis-tlg/KariScript</a></footer>
+</main>
+<script>
+(function () {
+  var BASE = "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/Module/";
+  var APPS = {
+    shadowrocket: { name: "Shadowrocket", file: "KariScript_Locket_Shadowrocket.module", scheme: function (u) { return "shadowrocket://install?module=" + encodeURIComponent(u); } },
+    surge:        { name: "Surge",        file: "KariScript_Locket_Surge.sgmodule",        scheme: function (u) { return "surge:///install-module?url=" + encodeURIComponent(u); } },
+    loon:         { name: "Loon",         file: "KariScript_Locket_Loon.plugin",         scheme: function (u) { return "loon://import?plugin=" + encodeURIComponent(u); } },
+    stash:        { name: "Stash",        file: "KariScript_Locket_Stash.stoverride",      scheme: function (u) { return "stash://install-override?url=" + encodeURIComponent(u); } },
+    egern:        { name: "Egern",        file: "KariScript_Locket_Egern.yaml",          scheme: function (u) { return "egern:/modules/new?url=" + encodeURIComponent(u); } },
+    qx:           { name: "Quantumult X", file: "KariScript_Locket_QuantumultX.snippet",   scheme: function (u) { return "quantumult-x:///add-resource?remote-resource=" + encodeURIComponent(JSON.stringify({ rewrite_remote: [u + ", tag=KariScript Locket, enabled=true"] })); } },
+    lancex:       { name: "LanceX",       file: "KariScript_Locket_LanceX.module",       scheme: function (u) { return "lancex://install?module=" + encodeURIComponent(u); } }
+  };
 
-<footer>KariScript · <a href="https://github.com/Karis-tlg/KariScript">GitHub Karis-tlg/KariScript</a> · AGPL-3.0 · Không thu thập dữ liệu hay analytics.</footer>
-</main></body></html>
+  var sel = document.getElementById("appSelect");
+  var installBtn = document.getElementById("installBtn");
+  var copyBtn = document.getElementById("copyBtn");
+  var rawLink = document.getElementById("rawLink");
+
+  function sync() {
+    var cfg = APPS[sel.value] || APPS.shadowrocket;
+    var rawUrl = BASE + cfg.file;
+    installBtn.href = cfg.scheme(rawUrl);
+    installBtn.textContent = "Cài 1-Chạm vào " + cfg.name;
+    rawLink.href = rawUrl;
+    copyBtn.textContent = "Copy link module";
+  }
+
+  sel.addEventListener("change", sync);
+  copyBtn.addEventListener("click", function () {
+    var rawUrl = BASE + (APPS[sel.value] || APPS.shadowrocket).file;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(rawUrl).then(function () {
+        copyBtn.textContent = "Đã copy link!";
+      });
+    } else {
+      window.prompt("Copy link module:", rawUrl);
+    }
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

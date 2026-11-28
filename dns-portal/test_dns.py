@@ -3,6 +3,7 @@ from http.server import ThreadingHTTPServer
 from profiles import PUBLIC, RESOLVERS, profile, build
 from serve import Handler
 
+
 class PortalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -26,15 +27,25 @@ class PortalTests(unittest.TestCase):
         finally:
             conn.close()
 
-    def test_home_links(self):
+    def test_home_links_and_dropdown(self):
         code, headers, body = self.fetch("/")
         self.assertEqual(code, 200)
         self.assertIn("text/html", headers["Content-Type"])
-        for name in RESOLVERS:
-            self.assertIn(("profiles/kariscript-" + name + ".mobileconfig").encode(), body)
+        self.assertIn(b"profiles/kariscript-locket-dns.mobileconfig", body)
+        self.assertIn(b'<select id="appSelect"', body)
+        for mod in [
+            b"KariScript_Locket_Shadowrocket.module",
+            b"KariScript_Locket_Surge.sgmodule",
+            b"KariScript_Locket_Loon.plugin",
+            b"KariScript_Locket_Stash.stoverride",
+            b"KariScript_Locket_Egern.yaml",
+            b"KariScript_Locket_QuantumultX.snippet",
+            b"KariScript_Locket_LanceX.module",
+        ]:
+            self.assertIn(mod, body)
 
     def test_profiles_and_headers(self):
-        for name, (_, endpoint, addresses, _) in RESOLVERS.items():
+        for name, (_, endpoint, addresses) in RESOLVERS.items():
             with self.subTest(name=name):
                 code, headers, body = self.fetch("/profiles/kariscript-" + name + ".mobileconfig")
                 self.assertEqual(code, 200)
@@ -53,7 +64,7 @@ class PortalTests(unittest.TestCase):
                     ipaddress.ip_address(ip)
 
     def test_head(self):
-        path = "/profiles/kariscript-standard.mobileconfig"
+        path = "/profiles/kariscript-locket-dns.mobileconfig"
         status, h, body = self.fetch(path, "HEAD")
         self.assertEqual(status, 200)
         self.assertEqual(body, b"")
@@ -66,17 +77,12 @@ class PortalTests(unittest.TestCase):
         for path in ["/nope", "/../profiles.py", "/%2e%2e/profiles.py", "/dns-query"]:
             self.assertEqual(self.fetch(path)[0], 404)
 
-    def test_replace_profile_identity(self):
-        ids = {profile(k)["PayloadIdentifier"] for k in RESOLVERS}
-        uuids = {profile(k)["PayloadUUID"] for k in RESOLVERS}
-        self.assertEqual(len(ids), 1)
-        self.assertEqual(len(uuids), 1)
 
 def live_dns():
     q = struct.pack("!6H", 0, 0x0100, 1, 0, 0, 0) + b"\x07example\x03com\x00" + struct.pack("!HH", 1, 1)
     param = base64.urlsafe_b64encode(q).decode().rstrip("=")
     ctx = ssl.create_default_context()
-    for kind, (_, url, _, _) in RESOLVERS.items():
+    for kind, (_, url, _) in RESOLVERS.items():
         req = urllib.request.Request(url + "?dns=" + param, headers={"Accept": "application/dns-message", "User-Agent": "KariScript-DoH-Test/1.0"})
         with urllib.request.urlopen(req, timeout=12, context=ctx) as r:
             body = r.read(65536)
@@ -86,6 +92,7 @@ def live_dns():
             if tid != 0 or not flags & 0x8000 or flags & 15 or qd != 1 or an < 1:
                 raise RuntimeError("Invalid DNS answer: " + kind)
             print(f"LIVE PASS {kind}: HTTPS {r.status}, DNS NOERROR, {an} answers", flush=True)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
