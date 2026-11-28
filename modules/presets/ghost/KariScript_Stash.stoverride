@@ -1,5 +1,5 @@
 name: "KariScript • Locket Gold (Stash [ghost])"
-desc: "Universal RevenueCat + Locket Gold override by Karis-tlg (AGPL-3.0) | v2.2.0"
+desc: "Universal RevenueCat + Locket Gold override by Karis-tlg (AGPL-3.0) | v2.3.0"
 author: Karis-tlg
 homepage: "https://github.com/Karis-tlg/KariScript"
 
@@ -40,10 +40,10 @@ force-http-engine:
 
 script-providers:
   kariscript-rc:
-    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0
+    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.3.0
     interval: 86400
   kariscript-locket:
-    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0
+    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.3.0
     interval: 86400
 
 scriptings:

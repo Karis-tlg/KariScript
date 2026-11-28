@@ -1,6 +1,6 @@
 # KariScript • Locket Gold (Quantumult X [ghost-dev])
 # Homepage: https://github.com/Karis-tlg/KariScript
-# Version: 2.2.0
+# Version: 2.3.0
 
 hostname = api.revenuecat.com, api.rc-backup.com, firebaseremoteconfig.googleapis.com, firebaseremoteconfigrealtime.googleapis.com, us-central1-locket-4252a.cloudfunctions.net, api.locketcamera.com
 
@@ -8,11 +8,11 @@ hostname = api.revenuecat.com, api.rc-backup.com, firebaseremoteconfig.googleapi
 ^https?://api\.(revenuecat|rc-backup)\.com/.+/(receipts|subscribers|product_entitlement_mapping).* url request-header (\r\n)If-None-Match:.+(\r\n) request-header $1
 ^https?://api\.(revenuecat|rc-backup)\.com/.+/(receipts|subscribers|product_entitlement_mapping).* url request-header (\r\n)If-Modified-Since:.+(\r\n) request-header $1
 
-^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers) url script-request-header https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0
-^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0
-^https:\/\/api\.rc-backup\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0
-^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.* url script-request-header https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0
-^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.* url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0
-^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.* url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0
-^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|markAsRead)(\?.*)?$ url script-request-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0
-^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0
+^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers) url script-request-header https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.3.0
+^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.3.0
+^https:\/\/api\.rc-backup\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.3.0
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.* url script-request-header https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.3.0
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.* url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.3.0
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.* url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.3.0
+^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|markAsRead)(\?.*)?$ url script-request-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.3.0
+^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.3.0

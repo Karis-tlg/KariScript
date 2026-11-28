@@ -55,18 +55,18 @@
     ["trend_bang_tin_khan", "Bảng Tin Khẩn", "Photobooth & Trend", ["#DC2626", "#1E3A8A"], "newspaper.fill", "frames/trend_bang_tin_khan.png"]
   ],
   "ai_3d": [
-    ["ai_golden_hour", "Nắng Hoàng Hôn", ["#F59E0B", "#F97316"], "sun.max.fill", "golden_hour"],
-    ["ai_watercolor_art", "Tranh Màu Nước", ["#06B6D4", "#F43F5E"], "paintpalette.fill", "watercolor_art"],
-    ["ai_fireworks", "Pháo Hoa", ["#EC4899", "#FACC15"], "sparkles", "fireworks"],
-    ["ai_harry_potter", "Harry Potter", ["#991B1B", "#FACC15"], "wand.and.stars", "harry_potter"],
-    ["ai_minecraft", "Minecraft", ["#16A34A", "#78350F"], "cube.fill", "minecraft"],
-    ["ai_ocean_underwater", "Dưới Đại Dương", ["#0284C7", "#38BDF8"], "drop.fill", "ocean_underwater"],
-    ["ai_sweet_hearts", "Sweet Hearts", ["#E4B62F", "#FFF0A2"], "heart.fill", "sweet_hearts"],
-    ["ai_spooky_ghost", "Bóng Ma Nhỏ", ["#38BDF8", "#818CF8"], "moon.stars.fill", "spooky_ghost"],
-    ["ai_cute_zombie", "Zombie Chibi", ["#22C55E", "#A3E635"], "sparkles", "cute_zombie"],
-    ["ai_rose_flower", "Ngậm Hoa Hồng", ["#E11D48", "#FB7185"], "camera.macro", "rose_flower"],
-    ["ai_superhero_cape", "Siêu Anh Hùng", ["#BA3036", "#E2B74D"], "shield.fill", "superhero_cape"],
-    ["ai_pirate_hat", "Mũ Cướp Biển", ["#0F172A", "#E2E8F0"], "flag.fill", "pirate_hat"],
-    ["ai_ufo_alien", "UFO & Alien", ["#10B981", "#8B5CF6"], "sparkles", "ufo_alien"]
+    ["ai_golden_hour", "Nắng Hoàng Hôn", ["#F59E0B", "#F97316"], "sun.max.fill", "golden_hour", "filters/ai_golden_hour.png"],
+    ["ai_watercolor_art", "Tranh Màu Nước", ["#06B6D4", "#F43F5E"], "paintpalette.fill", "watercolor_art", "filters/ai_watercolor_art.png"],
+    ["ai_fireworks", "Pháo Hoa", ["#EC4899", "#FACC15"], "sparkles", "fireworks", "filters/ai_fireworks.png"],
+    ["ai_harry_potter", "Harry Potter", ["#991B1B", "#FACC15"], "wand.and.stars", "harry_potter", "filters/ai_harry_potter.png"],
+    ["ai_minecraft", "Minecraft", ["#16A34A", "#78350F"], "cube.fill", "minecraft", "filters/ai_minecraft.png"],
+    ["ai_ocean_underwater", "Dưới Đại Dương", ["#0284C7", "#38BDF8"], "drop.fill", "ocean_underwater", "filters/ai_ocean_underwater.png"],
+    ["ai_sweet_hearts", "Sweet Hearts", ["#E4B62F", "#FFF0A2"], "heart.fill", "sweet_hearts", "filters/ai_sweet_hearts.png"],
+    ["ai_spooky_ghost", "Bóng Ma Nhỏ", ["#38BDF8", "#818CF8"], "moon.stars.fill", "spooky_ghost", "filters/ai_spooky_ghost.png"],
+    ["ai_cute_zombie", "Zombie Chibi", ["#22C55E", "#A3E635"], "sparkles", "cute_zombie", "filters/ai_cute_zombie.png"],
+    ["ai_rose_flower", "Ngậm Hoa Hồng", ["#E11D48", "#FB7185"], "camera.macro", "rose_flower", "filters/ai_rose_flower.png"],
+    ["ai_superhero_cape", "Siêu Anh Hùng", ["#BA3036", "#E2B74D"], "shield.fill", "superhero_cape", "filters/ai_superhero_cape.png"],
+    ["ai_pirate_hat", "Mũ Cướp Biển", ["#0F172A", "#E2E8F0"], "flag.fill", "pirate_hat", "filters/ai_pirate_hat.png"],
+    ["ai_ufo_alien", "UFO & Alien", ["#10B981", "#8B5CF6"], "sparkles", "ufo_alien", "filters/ai_ufo_alien.png"]
   ]
 }

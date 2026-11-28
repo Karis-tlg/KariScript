@@ -4,7 +4,7 @@
 
 **Modular iOS Proxy Scripts, One-Tap Modules & Self-Hosted DoH Portal**
 
-[![Version](https://img.shields.io/badge/version-v2.2.0-f5b942?style=for-the-badge)](https://github.com/Karis-tlg/KariScript)
+[![Version](https://img.shields.io/badge/version-v2.3.0-f5b942?style=for-the-badge)](https://github.com/Karis-tlg/KariScript)
 [![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20iPadOS-111827?style=for-the-badge&logo=apple&logoColor=white)](https://karis-tlg.github.io/KariScript/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Karis-tlg/KariScript/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Karis-tlg/KariScript/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-2563eb?style=for-the-badge)](LICENSE)
