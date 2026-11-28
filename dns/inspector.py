@@ -8,6 +8,7 @@ import json
 import re
 import socket
 import threading
+import time
 import urllib.parse
 import urllib.request
 import uuid
@@ -265,22 +266,27 @@ class PillowFilterEngine:
 def render_inspector_module(base_url: str, gate: str = "enabled", frame: bool = True, filter_server: bool = False) -> str:
     """Render a live Shadowrocket diagnostic .module catching 100% of Locket/RC traffic."""
     base = base_url.rstrip("/")
+    parsed_base = urllib.parse.urlparse(base)
+    lan_host = parsed_base.hostname or detect_lan_ip()
     inspect_ep = urllib.parse.quote(f"{base}/__inspect", safe="")
-    locket_args = [f"dev=1", f"inspect={inspect_ep}"]
+    locket_args = ["dev=1", f"inspect={inspect_ep}"]
     if gate == "subscriber":
         locket_args.append("gate=subscriber")
     if not frame:
         locket_args.append("frame=off")
+    if filter_server:
+        locket_args.append("filter_srv=" + urllib.parse.quote(f"{base}/generateFilteredImage", safe=""))
     locket_arg_str = "&".join(locket_args)
     rc_arg_str = f"inspect={inspect_ep}"
 
-    locket_js = f"{base}/scripts/locket/locket.js?t=live"
-    rc_js = f"{base}/scripts/locket/revenuecat.js?t=live"
+    stamp = int(time.time())
+    locket_js = f"{base}/scripts/locket/locket.js?t={stamp}"
+    rc_js = f"{base}/scripts/locket/revenuecat.js?t={stamp}"
 
     lines = [
         "#!name=KariScript • Locket Live Inspector (Shadowrocket)",
         f"#!desc=Diagnostic Catch-All Inspector + Full P0-P2 Unlock | Server: {base}",
-        "#!version=2.5.2-inspect",
+        "#!version=2.5.3-inspect",
         "#!author=Karis-tlg",
         "#!system=ios",
         "",
@@ -288,6 +294,7 @@ def render_inspector_module(base_url: str, gate: str = "enabled", frame: bool = 
         "bypass-system = true",
         "private-ip-answer = true",
         "udp-policy-not-supported-behaviour = REJECT",
+        f"dns-server = {lan_host}:5353, 1.1.1.1, 8.8.8.8",
         "force-http-engine-hosts = %APPEND% *.locketcamera.com:443, *.locket.com:443, *.locket.camera:443, *.cloudfunctions.net:443, *.run.app:443, *.revenuecat.com:443, *.rc-backup.com:443, firebaseremoteconfig.googleapis.com:443, firebaseremoteconfigrealtime.googleapis.com:443, firestore.googleapis.com:443, firebaseinstallations.googleapis.com:443, firebaseappcheck.googleapis.com:443, firebasestorage.googleapis.com:443, storage.googleapis.com:443",
         "",
     ]

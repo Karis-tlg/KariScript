@@ -1,5 +1,5 @@
 name: "KariScript • Locket Gold (Egern [stealth-dev])"
-description: "Universal RevenueCat + Locket Gold module by Karis-tlg (AGPL-3.0) | v2.5.2"
+description: "Universal RevenueCat + Locket Gold module by Karis-tlg (AGPL-3.0) | v2.5.3"
 author: "Karis-tlg"
 homepage: "https://github.com/Karis-tlg/KariScript"
 icon: "lock.open.fill"
@@ -82,55 +82,55 @@ scriptings:
   - http_request:
       name: "RC_Req"
       match: "^https://api\\.(revenuecat|rc-backup)\\.com/.+/(receipts|subscribers)"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.2"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.3"
       timeout: 60
   - http_response:
       name: "RC_Resp"
       match: "^https://api\\.revenuecat\\.com/.+/(receipts|subscribers/[^/?]+(/offerings)?|product_entitlement_mapping)(\\?.*)?$"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.2"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.3"
       body_required: true
       timeout: 60
   - http_response:
       name: "RC_Backup"
       match: "^https://api\\.rc-backup\\.com/.+/(receipts|subscribers/[^/?]+(/offerings)?|product_entitlement_mapping)(\\?.*)?$"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.2"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.3"
       body_required: true
       timeout: 60
   - http_request:
       name: "Locket_RCReq"
       match: "^https?://firebaseremoteconfig\\.googleapis\\.com/v1/projects/.*"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.3"
       timeout: 60
   - http_response:
       name: "Locket_RC"
       match: "^https?://firebaseremoteconfig\\.googleapis\\.com/v1/projects/.*"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.3"
       body_required: true
       argument: "dev=1"
       timeout: 60
   - http_response:
       name: "Locket_RT"
       match: "^https?://firebaseremoteconfigrealtime\\.googleapis\\.com/.*"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.3"
       body_required: true
       argument: "dev=1"
       timeout: 60
   - http_request:
       name: "Locket_CFBridge"
       match: "^https?://us-central1-locket-4252a\\.cloudfunctions\\.net/.*"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.3"
       body_required: true
       timeout: 60
   - http_request:
       name: "Locket_APIReq"
-      match: "^https?://api\\.locketcamera\\.com/(generateFilteredImage|photoboothMoment|photobooth|markMomentAsViewed)(\\?.*)?$"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2"
+      match: "^https?://api\\.locketcamera\\.com/(generateFilteredImage|createFilter|photoboothMoment|photobooth|markMomentAsViewed)(\\?.*)?$"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.3"
       body_required: true
       timeout: 60
   - http_response:
       name: "Locket_APIRes"
       match: "^https?://(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)/(generateFilteredImage|getFilters|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)/.+)(\\?.*)?$"
-      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.2"
+      script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.3"
       body_required: true
       timeout: 60
 

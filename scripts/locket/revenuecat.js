@@ -76,8 +76,9 @@
   var REQUEST_DATE_MS = now.getTime();
 
   var LOCKET_CORE_PRODS = [
-    "locket_1600_1y",
     "locket_2400_1y",
+    "locket_299_1m",
+    "locket_1600_1y",
     "locket_3600_1y",
     "locket_3600_1y_yearly_trial",
     "locket_4800_1y",
@@ -92,7 +93,6 @@
     "locket_099_1m_only",
     "locket_199_1m",
     "locket_199_1m_only",
-    "locket_299_1m",
     "locket_299_1m_only",
     "locket_399_1m",
     "locket_399_1m_only",
@@ -297,6 +297,7 @@
   }
 
   if (!obj || typeof obj !== "object" || Array.isArray(obj) || !obj.subscriber) {
+    sendRcInspect("res", origStatus, rawBody, detected.name + ":non_subscriber", origResHdrs);
     $done({});
     return;
   }

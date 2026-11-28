@@ -20,6 +20,7 @@ import struct
 import subprocess
 import sys
 import threading
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -695,11 +696,42 @@ def main():
         base_url = f"http://{lan_ip}:{args.port}"
         INSPECT_STORE.print_stdout = True
         InspectorHandler.default_base_url = base_url
+
+        # Lightweight UDP DNS Query Sniffer (port 5353) so zero Locket hostnames are missed
+        def _udp_dns_sniffer():
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                sock.bind((bind_ip, 5353))
+            except OSError as exc:
+                print(f"[DNS Sniffer 5353 disabled: {exc}]", flush=True)
+                return
+            seen_recent: dict[str, float] = {}
+            def _handle_pkt(pkt: bytes, addr):
+                try:
+                    qname, _ = parse_dns_qname(pkt, 12)
+                    if qname:
+                        now_ts = time.time()
+                        if now_ts - seen_recent.get(qname, 0) > 10:
+                            seen_recent[qname] = now_ts
+                            INSPECT_STORE.record({"source": "dns", "phase": "req", "method": "DNS", "url": f"dns://{qname}", "status": 0, "note": "dns_query"})
+                    resp = forward_upstream_dns(pkt)
+                    sock.sendto(resp, addr)
+                except Exception:
+                    pass
+            while True:
+                try:
+                    pkt, addr = sock.recvfrom(4096)
+                    threading.Thread(target=_handle_pkt, args=(pkt, addr), daemon=True).start()
+                except Exception:
+                    break
+
+        threading.Thread(target=_udp_dns_sniffer, daemon=True).start()
         with ThreadedHTTPServer((bind_ip, args.port), InspectorHandler) as srv:
             print("=" * 64, flush=True)
             print(f"[KariScript Live Shadowrocket Inspector + Pillow Filter Engine]", flush=True)
             print(f"  Dashboard : {base_url}/", flush=True)
             print(f"  Module URL: {base_url}/inspector.module", flush=True)
+            print(f"  DNS Log   : {lan_ip}:5353 (UDP passthrough)", flush=True)
             print(f"  1-Tap URL : shadowrocket://install?module={urllib.parse.quote(base_url + '/inspector.module', safe='')}", flush=True)
             print("=" * 64, flush=True)
             srv.serve_forever()

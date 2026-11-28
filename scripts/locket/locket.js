@@ -237,6 +237,32 @@
       return;
     }
 
+    // Custom AI Filter Creator (/createFilter -> bypass 403 server gate cleanly)
+    if (reqUrl.indexOf("createFilter") !== -1 && rawReqBody) {
+      try {
+        var cfIn = JSON.parse(rawReqBody);
+        var cfNode = (cfIn && cfIn.data && typeof cfIn.data === "object") ? cfIn.data : cfIn;
+        var cfInput = String((cfNode && (cfNode.user_input || cfNode.prompt || cfNode.name)) || "AI Filter").trim();
+        var cfStyle = String((cfNode && cfNode.style) || "cutout").trim();
+        var cfHash = 0;
+        for (var ch = 0; ch < cfInput.length; ch++) {
+          cfHash = ((cfHash << 5) - cfHash + cfInput.charCodeAt(ch)) | 0;
+        }
+        var cfId = "custom_ai_" + Math.abs(cfHash).toString(16);
+        var cfImg = ((FILTERS_DATA && FILTERS_DATA.asset_base) ? FILTERS_DATA.asset_base : "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/assets") + "/filters/ai_rose_flower.png";
+        var cfFilter = {
+          uid: cfId, id: cfId, name: cfInput, category: "AI", prompt: cfInput,
+          style: cfStyle, type: "normal", filterType: cfStyle, overlay: cfStyle === "cutout",
+          imageUrl: cfImg, iconUrl: cfImg, overlayImageUrl: cfImg, overlayImageURL: cfImg,
+          tintColor: "#EC4899", colors: ["#EC4899", "#F472B6"], captureButtonColors: ["#EC4899", "#F472B6"],
+          icon: { url: cfImg, iconUrl: cfImg, remoteImage: cfImg, sfSymbol: "sparkles", symbol: "sparkles", emoji: "" },
+          outputUrl: null, productUrl: null, textColor: "#FFFFFF", referenceImages: []
+        };
+        doneMock200({ result: { data: cfFilter, filter: cfFilter, status: 200 } });
+        return;
+      } catch (e) {}
+    }
+
     // Stealth Moment View (active when module preset routes /markMomentAsViewed)
     if (reqUrl.indexOf("markMomentAsViewed") !== -1) {
       doneMock200({ result: { success: true, status: 200 } });
@@ -299,6 +325,25 @@
         delete reqHeaders[stripKeys[si]];
         headersModified = true;
       }
+    }
+
+    // Local Pillow Filter Server forwarder (when ?filter_srv=... is passed, bypasses 307 auth loss)
+    if (reqUrl.indexOf("generateFilteredImage") !== -1 && ARGS.filter_srv && /^https?:\/\//i.test(ARGS.filter_srv) && !isQuanX && typeof $httpClient !== "undefined" && typeof $httpClient.post === "function") {
+      $httpClient.post({
+        url: ARGS.filter_srv,
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: reqBody || "{}",
+        timeout: 60
+      }, function (fErr, fResp, fData) {
+        if (!fErr && fResp && (fResp.status || fResp.statusCode) === 200 && fData) {
+          sendInspect("res", "POST", ARGS.filter_srv, 200, fData, null, "pillow_filter_ok");
+          $done({ response: { status: 200, headers: cleanHeaders(null), body: String(fData) } });
+          return;
+        }
+        sendInspect("res", "POST", ARGS.filter_srv, (fResp && (fResp.status || fResp.statusCode)) || 0, String(fErr || fData || "err"), null, "pillow_filter_err");
+        $done({});
+      });
+      return;
     }
 
     // Transparent CloudFunctions -> api.locketcamera.com bridge (prevents HTTP 404 & preserves Auth/AppCheck)
