@@ -16,29 +16,44 @@
     return out;
   })();
 
-  function sendRcInspect(phase, status, body, note) {
+  function scrubRcHeaders(hdrs) {
+    var out = {};
+    if (!hdrs || typeof hdrs !== "object") return out;
+    var sens = { authorization: 1, cookie: 1, "set-cookie": 1, "x-api-key": 1 };
+    for (var k in hdrs) {
+      if (Object.prototype.hasOwnProperty.call(hdrs, k)) {
+        out[k] = sens[k.toLowerCase()] ? "[REDACTED]" : hdrs[k];
+      }
+    }
+    return out;
+  }
+
+  function sendRcInspect(phase, status, body, note, hdrs) {
     if (!ARGS.inspect || !/^https?:\/\//i.test(ARGS.inspect)) return;
     if (typeof $httpClient === "undefined" || typeof $httpClient.post !== "function") return;
     try {
-      var snippet = typeof body === "string" ? body.slice(0, 3000) : JSON.stringify(body || {}).slice(0, 3000);
+      var snippet = typeof body === "string" ? body.slice(0, 4000) : JSON.stringify(body || {}).slice(0, 4000);
       $httpClient.post({
         url: ARGS.inspect,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ts: new Date().toISOString(), source: "revenuecat", phase: phase, method: isRequest ? "REQ" : "RES", url: reqUrl, status: Number(status || 0), body: snippet, note: note || "" }),
+        body: JSON.stringify({ ts: new Date().toISOString(), source: "revenuecat", phase: phase, method: isRequest ? "REQ" : "RES", url: reqUrl, status: Number(status || 0), headers: scrubRcHeaders(hdrs), body: snippet, note: note || "" }),
         timeout: 3
       }, function () {});
     } catch (e) {}
   }
 
-  //#region 1. Request Phase (built-in ETag/Cache Header Strip — replaces deleteHeader.js)
+  //#region 1. Request Phase (built-in ETag/Cache/Nonce Header Strip — replaces deleteHeader.js)
   if (isRequest) {
     var reqHeaders = (typeof $request !== "undefined" && $request && $request.headers)
       ? Object.assign({}, $request.headers)
       : {};
+    sendRcInspect("req", 0, "", "rc_req", reqHeaders);
     var stripKeys = [
       "If-None-Match", "if-none-match",
       "If-Modified-Since", "if-modified-since",
-      "X-RevenueCat-ETag", "x-revenuecat-etag"
+      "X-RevenueCat-ETag", "x-revenuecat-etag",
+      "X-Nonce", "x-nonce",
+      "X-Post-Paywall-Verification-Mode", "x-post-paywall-verification-mode"
     ];
     var modified = false;
     for (var s = 0; s < stripKeys.length; s++) {
@@ -155,7 +170,11 @@
     h["Cache-Control"] = "no-store, no-cache, must-revalidate";
     h["Pragma"] = "no-cache";
     delete h["ETag"]; delete h["etag"];
+    delete h["Last-Modified"]; delete h["last-modified"];
     delete h["X-RevenueCat-ETag"]; delete h["x-revenuecat-etag"];
+    delete h["X-RevenueCat-Signature"]; delete h["x-revenuecat-signature"];
+    delete h["X-RevenueCat-Request-Time"]; delete h["x-revenuecat-request-time"];
+    delete h["X-RevenueCat-Nonce"]; delete h["x-revenuecat-nonce"];
     delete h["If-None-Match"]; delete h["if-none-match"];
     delete h["Content-Length"]; delete h["content-length"];
     delete h["Content-Encoding"]; delete h["content-encoding"];
@@ -176,7 +195,6 @@
       ownership_type: "PURCHASED",
       period_type: "normal",
       product_identifier: pid,
-      product_plan_identifier: pid,
       purchase_date: PURCHASED,
       refunded_at: null,
       store: "app_store",
@@ -194,7 +212,6 @@
       original_purchase_date: PURCHASED,
       ownership_type: "PURCHASED",
       product_identifier: pid,
-      product_plan_identifier: pid,
       purchase_date: PURCHASED,
       store: "app_store",
       store_transaction_id: TXID
@@ -205,7 +222,9 @@
   //#region 4. Endpoint Handlers
   var detected = detectApp();
   var cfg = detected.cfg;
-  var resHeaders = buildResponseHeaders($response && $response.headers);
+  var origResHdrs = ($response && $response.headers) || {};
+  var origStatus = ($response && ($response.status || $response.statusCode)) || 200;
+  var resHeaders = buildResponseHeaders(origResHdrs);
 
   // 4.1 RevenueCat SDK v5+ product_entitlement_mapping
   if (reqUrl.indexOf("product_entitlement_mapping") !== -1) {
@@ -215,7 +234,9 @@
     for (var m = 0; m < allPids.length; m++) {
       mapping[allPids[m]] = { product_identifier: allPids[m], entitlements: allEnts };
     }
-    $done({ headers: resHeaders, body: JSON.stringify({ product_entitlement_mapping: mapping }) });
+    var mapBody = JSON.stringify({ product_entitlement_mapping: mapping });
+    sendRcInspect("res", origStatus, mapBody, detected.name + ":mapping", origResHdrs);
+    $done({ headers: resHeaders, body: mapBody });
     return;
   }
 
@@ -225,21 +246,21 @@
     try {
       var offObj = JSON.parse(rawOff);
       if (offObj && Array.isArray(offObj.offerings) && offObj.offerings.length > 0) {
+        sendRcInspect("res", origStatus, rawOff, detected.name + ":offerings_real", origResHdrs);
         $done({});
         return;
       }
     } catch (e) {}
-    $done({
-      headers: resHeaders,
-      body: JSON.stringify({
-        current_offering_id: "default",
-        offerings: [{
-          description: "Default Offering",
-          identifier: "default",
-          packages: cfg.offerings || [{ identifier: "$rc_annual", platform_product_identifier: (cfg.products && cfg.products[0]) || "vip.yearly" }]
-        }]
-      })
+    var offBody = JSON.stringify({
+      current_offering_id: "default",
+      offerings: [{
+        description: "Default Offering",
+        identifier: "default",
+        packages: cfg.offerings || [{ identifier: "$rc_annual", platform_product_identifier: (cfg.products && cfg.products[0]) || "vip.yearly" }]
+      }]
     });
+    sendRcInspect("res", origStatus, offBody, detected.name + ":offerings_fallback", origResHdrs);
+    $done({ headers: resHeaders, body: offBody });
     return;
   }
 
@@ -304,7 +325,7 @@
   }
 
   var rcBodyOut = JSON.stringify(obj);
-  sendRcInspect("res", ($response && ($response.status || $response.statusCode)) || 200, rcBodyOut, detected.name);
+  sendRcInspect("res", origStatus, rcBodyOut, detected.name, origResHdrs);
   $done({ headers: resHeaders, body: rcBodyOut });
   //#endregion
 })();

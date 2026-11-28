@@ -280,7 +280,7 @@ def render_inspector_module(base_url: str, gate: str = "enabled", frame: bool = 
     lines = [
         "#!name=KariScript • Locket Live Inspector (Shadowrocket)",
         f"#!desc=Diagnostic Catch-All Inspector + Full P0-P2 Unlock | Server: {base}",
-        "#!version=2.5.0-inspect",
+        "#!version=2.5.1-inspect",
         "#!author=Karis-tlg",
         "#!system=ios",
         "",
@@ -317,10 +317,14 @@ def render_inspector_module(base_url: str, gate: str = "enabled", frame: bool = 
         r"^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del X-Goog-If-None-Match",
         r"^https?:\/\/api\.locketcamera\.com\/.+ header-del If-None-Match",
         r"^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+ header-del X-RevenueCat-ETag",
+        r"^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+ header-del x-revenuecat-etag",
+        r"^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+ header-del X-Nonce",
+        r"^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+ header-del x-nonce",
         r"^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+ header-del If-None-Match",
+        r"^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+ header-del If-Modified-Since",
         "",
         "[Script]",
-        f"RC_Req = type=http-request, pattern=^https:\\/\\/api\\.(revenuecat|rc-backup)\\.com\\/.+\\/(receipts|subscribers), script-path={rc_js}, argument={rc_arg_str}, timeout=60",
+        f"RC_Req = type=http-request, pattern=^https:\\/\\/api\\.(revenuecat|rc-backup)\\.com\\/.+\\/(receipts|subscribers|product_entitlement_mapping), script-path={rc_js}, argument={rc_arg_str}, timeout=60",
         f"RC_Resp = type=http-response, pattern=^https:\\/\\/api\\.(revenuecat|rc-backup)\\.com\\/.+\\/(receipts|subscribers\\/[^/?]+(\\/offerings)?|product_entitlement_mapping)(\\?.*)?$, script-path={rc_js}, requires-body=1, max-size=-1, argument={rc_arg_str}, timeout=60",
         f"Locket_RCReq = type=http-request, pattern=^https?:\\/\\/firebaseremoteconfig\\.googleapis\\.com\\/v1\\/projects\\/.*, script-path={locket_js}, requires-body=1, max-size=-1, argument={locket_arg_str}, timeout=60",
         f"Locket_RC = type=http-response, pattern=^https?:\\/\\/firebaseremoteconfig\\.googleapis\\.com\\/v1\\/projects\\/.*, script-path={locket_js}, requires-body=1, max-size=-1, argument={locket_arg_str}, timeout=60",
@@ -369,7 +373,6 @@ label{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#
     <h1>KariScript · Live Shadowrocket Packet Inspector</h1>
     <p class="sub">Bắt 100% gói tin Locket, Firebase RC &amp; RevenueCat trực tiếp từ iPhone (đã ẩn token/email).</p>
     <div class="row" style="margin-bottom:10px">
-      <label><input type="checkbox" id="chkSub"> Dùng <code>gate=subscriber</code> (A/B test Gold Settings)</label>
       <label><input type="checkbox" id="chkFilterSrv"> Bật Pillow <code>/generateFilteredImage</code> trên Server</label>
       <label><input type="checkbox" id="chkNoFrame"> Tắt khung sự kiện 20-10</label>
     </div>
@@ -398,7 +401,6 @@ label{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#
 <script>
 (function(){
   var origin = window.location.origin;
-  var chkSub = document.getElementById("chkSub");
   var chkFilterSrv = document.getElementById("chkFilterSrv");
   var chkNoFrame = document.getElementById("chkNoFrame");
   var chkErrOnly = document.getElementById("chkErrOnly");
@@ -409,7 +411,6 @@ label{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#
 
   function buildModUrl(){
     var q = [];
-    if (chkSub.checked) q.push("gate=subscriber");
     if (chkFilterSrv.checked) q.push("filter_server=1");
     if (chkNoFrame.checked) q.push("frame=off");
     return origin + "/inspector.module" + (q.length ? ("?" + q.join("&")) : "");
@@ -419,7 +420,7 @@ label{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#
     modUrlEl.textContent = u;
     installBtn.href = "shadowrocket://install?module=" + encodeURIComponent(u);
   }
-  [chkSub, chkFilterSrv, chkNoFrame].forEach(function(x){ x.addEventListener("change", syncUrls); });
+  [chkFilterSrv, chkNoFrame].forEach(function(x){ x.addEventListener("change", syncUrls); });
   copyBtn.addEventListener("click", function(){
     var u = buildModUrl();
     if (navigator.clipboard) navigator.clipboard.writeText(u).then(function(){ copyBtn.textContent = "Đã copy!"; setTimeout(function(){ copyBtn.textContent = "Copy URL Module"; }, 1200); });
