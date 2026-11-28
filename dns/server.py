@@ -697,13 +697,13 @@ def main():
         INSPECT_STORE.print_stdout = True
         InspectorHandler.default_base_url = base_url
 
-        # Lightweight UDP DNS Query Sniffer (port 5353) so zero Locket hostnames are missed
+        # Lightweight UDP DNS Query Sniffer (port 5354) so zero Locket hostnames are missed
         def _udp_dns_sniffer():
             sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             try:
-                sock.bind((bind_ip, 5353))
+                sock.bind((bind_ip, 5354))
             except OSError as exc:
-                print(f"[DNS Sniffer 5353 disabled: {exc}]", flush=True)
+                print(f"[DNS Sniffer 5354 disabled: {exc}]", flush=True)
                 return
             seen_recent: dict[str, float] = {}
             def _handle_pkt(pkt: bytes, addr):
@@ -731,7 +731,7 @@ def main():
             print(f"[KariScript Live Shadowrocket Inspector + Pillow Filter Engine]", flush=True)
             print(f"  Dashboard : {base_url}/", flush=True)
             print(f"  Module URL: {base_url}/inspector.module", flush=True)
-            print(f"  DNS Log   : {lan_ip}:5353 (UDP passthrough)", flush=True)
+            print(f"  DNS Log   : {lan_ip}:5354 (UDP passthrough)", flush=True)
             print(f"  1-Tap URL : shadowrocket://install?module={urllib.parse.quote(base_url + '/inspector.module', safe='')}", flush=True)
             print("=" * 64, flush=True)
             srv.serve_forever()

@@ -294,7 +294,7 @@ def render_inspector_module(base_url: str, gate: str = "enabled", frame: bool = 
         "bypass-system = true",
         "private-ip-answer = true",
         "udp-policy-not-supported-behaviour = REJECT",
-        f"dns-server = {lan_host}:5353, 1.1.1.1, 8.8.8.8",
+        f"dns-server = {lan_host}:5354, 1.1.1.1, 8.8.8.8",
         "force-http-engine-hosts = %APPEND% *.locketcamera.com:443, *.locket.com:443, *.locket.camera:443, *.cloudfunctions.net:443, *.run.app:443, *.revenuecat.com:443, *.rc-backup.com:443, firebaseremoteconfig.googleapis.com:443, firebaseremoteconfigrealtime.googleapis.com:443, firestore.googleapis.com:443, firebaseinstallations.googleapis.com:443, firebaseappcheck.googleapis.com:443, firebasestorage.googleapis.com:443, storage.googleapis.com:443",
         "",
     ]
