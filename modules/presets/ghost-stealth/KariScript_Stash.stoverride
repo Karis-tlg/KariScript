@@ -1,5 +1,5 @@
 name: "KariScript • Locket Gold (Stash [ghost-stealth])"
-desc: "Universal RevenueCat + Locket Gold override by Karis-tlg (AGPL-3.0) | v2.4.0"
+desc: "Universal RevenueCat + Locket Gold override by Karis-tlg (AGPL-3.0) | v2.5.0"
 author: Karis-tlg
 homepage: "https://github.com/Karis-tlg/KariScript"
 
@@ -40,10 +40,10 @@ force-http-engine:
 
 script-providers:
   kariscript-rc:
-    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.4.0
+    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.5.0
     interval: 86400
   kariscript-locket:
-    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.4.0
+    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.5.0
     interval: 86400
 
 scriptings:
@@ -82,13 +82,19 @@ scriptings:
       require-body: true
       timeout: 60
   - http-request:
-      name: Locket_AIReq
-      match: ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|markAsRead|markMomentAsViewed)(\?.*)?$
+      name: Locket_CFBridge
+      match: ^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.*
+      script-provider: kariscript-locket
+      require-body: true
+      timeout: 60
+  - http-request:
+      name: Locket_APIReq
+      match: ^https?:\/\/api\.locketcamera\.com\/(generateFilteredImage|photoboothMoment|photobooth|markAsRead|markMomentAsViewed)(\?.*)?$
       script-provider: kariscript-locket
       require-body: true
       timeout: 60
   - http-response:
-      name: Locket_AIRes
+      name: Locket_APIRes
       match: ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|getFilters|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$
       script-provider: kariscript-locket
       require-body: true

@@ -280,7 +280,7 @@ def render_inspector_module(base_url: str, gate: str = "enabled", frame: bool = 
     lines = [
         "#!name=KariScript • Locket Live Inspector (Shadowrocket)",
         f"#!desc=Diagnostic Catch-All Inspector + Full P0-P2 Unlock | Server: {base}",
-        "#!version=2.4.0-inspect",
+        "#!version=2.5.0-inspect",
         "#!author=Karis-tlg",
         "#!system=ios",
         "",
