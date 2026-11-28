@@ -71,7 +71,7 @@ Locket_RCReq = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.goog
 Locket_RC = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.4.0, requires-body=1, max-size=-1, timeout=60
 Locket_RT = type=http-response, pattern=^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.4.0, requires-body=1, max-size=-1, timeout=60
 Locket_AIReq = type=http-request, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|markMomentAsViewed)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.4.0, requires-body=1, max-size=-1, timeout=60
-Locket_AIRes = type=http-response, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.4.0, requires-body=1, max-size=-1, timeout=60
+Locket_AIRes = type=http-response, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|getFilters|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.4.0, requires-body=1, max-size=-1, timeout=60
 
 [MITM]
 enable = true

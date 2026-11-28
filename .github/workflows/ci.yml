@@ -37,6 +37,6 @@ jobs:
               t = m.read_text(encoding='utf-8')
               assert 'scripts/locket/locket.js' in t and 'scripts/locket/revenuecat.js' in t
           "
-          python -m py_compile dns/profiles.py dns/server.py
+          python -m py_compile dns/profiles.py dns/inspector.py dns/server.py
           python dns/profiles.py
           python -c "import plistlib, pathlib; pl = plistlib.loads(pathlib.Path('dns/public/profiles/kariscript-locket-dns.mobileconfig').read_bytes()); assert len(pl['PayloadContent']) == 1"

@@ -4,6 +4,31 @@
 (function () {
   var reqUrl = (typeof $request !== "undefined" && $request && $request.url) ? $request.url : "";
   var isRequest = (typeof $response === "undefined" || $response === null);
+  var ARGS = (function () {
+    var out = {};
+    var raw = (typeof $argument === "string") ? $argument : "";
+    if (!raw) return out;
+    var parts = raw.split(/[&,]/);
+    for (var i = 0; i < parts.length; i++) {
+      var eq = parts[i].indexOf("=");
+      if (eq !== -1) out[parts[i].slice(0, eq).trim()] = decodeURIComponent(parts[i].slice(eq + 1).trim());
+    }
+    return out;
+  })();
+
+  function sendRcInspect(phase, status, body, note) {
+    if (!ARGS.inspect || !/^https?:\/\//i.test(ARGS.inspect)) return;
+    if (typeof $httpClient === "undefined" || typeof $httpClient.post !== "function") return;
+    try {
+      var snippet = typeof body === "string" ? body.slice(0, 3000) : JSON.stringify(body || {}).slice(0, 3000);
+      $httpClient.post({
+        url: ARGS.inspect,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ts: new Date().toISOString(), source: "revenuecat", phase: phase, method: isRequest ? "REQ" : "RES", url: reqUrl, status: Number(status || 0), body: snippet, note: note || "" }),
+        timeout: 3
+      }, function () {});
+    } catch (e) {}
+  }
 
   //#region 1. Request Phase (built-in ETag/Cache Header Strip — replaces deleteHeader.js)
   if (isRequest) {
@@ -57,6 +82,8 @@
     "locket_views", "long_captions", "longer_video", "unlimited_friends",
     "priority_support", "profile_badge", "remove_ads", "video", "streak_recovery",
     "camera_filter_sheet", "widget_frame_event", "camera_viewfinder_controls",
+    "group_scrapbook", "photobook", "photobooth", "reply_moment_photo",
+    "history_activity_reply", "live_photos",
     "custom_filters", "custom_filter", "allows_custom_filters",
     "create_look", "create_looks", "ai_looks", "ai_look", "ai_filters", "ai_filter",
     "looks", "look", "makeover", "appearance", "custom_appearance",
@@ -276,6 +303,8 @@
     obj.subscriber.subscriber_attributes = Object.assign({}, obj.subscriber.subscriber_attributes || {}, cfg.attributes);
   }
 
-  $done({ headers: resHeaders, body: JSON.stringify(obj) });
+  var rcBodyOut = JSON.stringify(obj);
+  sendRcInspect("res", ($response && ($response.status || $response.statusCode)) || 200, rcBodyOut, detected.name);
+  $done({ headers: resHeaders, body: rcBodyOut });
   //#endregion
 })();

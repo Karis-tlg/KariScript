@@ -25,10 +25,22 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from socketserver import ThreadingMixIn
 from profiles import PUBLIC, RESOLVERS, build, profile_bytes  # noqa: E402
+from inspector import (  # noqa: E402
+    INSPECTOR_HTML,
+    InspectStore,
+    PillowFilterEngine,
+    detect_lan_ip,
+    render_inspector_module,
+)
 
 DNS_DIR = Path(__file__).resolve().parent
+ROOT_DIR = DNS_DIR.parent
+SCRIPTS_DIR = ROOT_DIR / "scripts"
 if str(DNS_DIR) not in sys.path:
     sys.path.insert(0, str(DNS_DIR))
+
+INSPECT_STORE = InspectStore()
+FILTER_ENGINE = PillowFilterEngine()
 
 CERTS_DIR = DNS_DIR / "certs"
 RC_CONFIG_PATH = DNS_DIR / "config" / "locket_rc.json"
@@ -430,6 +442,114 @@ class PortalHandler(BaseHTTPRequestHandler):
         self._serve_static(True)
 
 
+class InspectorHandler(BaseHTTPRequestHandler):
+    """Live Shadowrocket packet collector, diagnostic dashboard & local Pillow filter server."""
+    default_base_url = "http://127.0.0.1:8080"
+    server_version = "KariScriptInspector"
+    sys_version = ""
+
+    def log_message(self, format, *args):
+        pass
+
+    def _base_url(self) -> str:
+        host = (self.headers.get("Host") or "").strip()
+        if host:
+            return f"http://{host}"
+        return self.default_base_url
+
+    def _send_bytes(self, status: int, content_type: str, body: bytes, extra_headers: dict | None = None):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Connection", "close")
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path, qs = parsed.path, urllib.parse.parse_qs(parsed.query)
+
+        if path == "/healthz":
+            self._send_bytes(200, "application/json", b'{"status":"ok","mode":"inspector"}')
+            return
+        if path in ("/", "/inspector"):
+            self._send_bytes(200, "text/html; charset=utf-8", INSPECTOR_HTML.encode("utf-8"))
+            return
+        if path == "/api/inspector/events":
+            self._send_bytes(200, "application/json; charset=utf-8", json.dumps(INSPECT_STORE.summary(), ensure_ascii=False).encode("utf-8"))
+            return
+        if path == "/inspector.module":
+            gate = "subscriber" if qs.get("gate", ["enabled"])[0] == "subscriber" else "enabled"
+            frame = qs.get("frame", ["1"])[0] not in ("0", "off", "false")
+            fsrv = qs.get("filter_server", ["0"])[0] in ("1", "true")
+            mod_txt = render_inspector_module(self._base_url(), gate=gate, frame=frame, filter_server=fsrv)
+            self._send_bytes(200, "text/plain; charset=utf-8", mod_txt.encode("utf-8"), {
+                "Content-Disposition": 'inline; filename="KariScript_Inspector.module"',
+            })
+            return
+        if path.startswith("/locket-filters/"):
+            img_id = path.split("/locket-filters/", 1)[1]
+            data = FILTER_ENGINE.get_cached(img_id)
+            if data is None:
+                self._send_bytes(404, "text/plain", b"Not found")
+                return
+            self._send_bytes(200, "image/jpeg", data)
+            return
+        if path.startswith("/scripts/"):
+            rel = path[len("/scripts/"):].lstrip("/")
+            cand = (SCRIPTS_DIR / rel).resolve()
+            if not cand.is_relative_to(SCRIPTS_DIR.resolve()) or not cand.exists() or not cand.is_file():
+                self._send_bytes(404, "text/plain", b"Not found")
+                return
+            mime = "application/javascript; charset=utf-8" if cand.suffix == ".js" else ("image/png" if cand.suffix == ".png" else "application/json; charset=utf-8")
+            self._send_bytes(200, mime, cand.read_bytes())
+            return
+
+        self._send_bytes(404, "text/plain", b"Not found")
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        post_data = self.rfile.read(length) if length > 0 else b""
+        path = urllib.parse.urlparse(self.path).path
+
+        if path == "/__inspect":
+            try:
+                ev = json.loads(post_data.decode("utf-8"))
+                INSPECT_STORE.record(ev if isinstance(ev, dict) else {"body": str(ev)})
+                self._send_bytes(200, "application/json", b'{"ok":true}')
+            except Exception as exc:
+                self._send_bytes(400, "application/json", json.dumps({"error": str(exc)}).encode("utf-8"))
+            return
+
+        if path == "/api/inspector/clear":
+            INSPECT_STORE.clear()
+            self._send_bytes(200, "application/json", b'{"cleared":true}')
+            return
+
+        if "generateFilteredImage" in path:
+            try:
+                req_json = json.loads(post_data.decode("utf-8") or "{}")
+                node = req_json.get("data", req_json) if isinstance(req_json, dict) else {}
+                img_url = str(node.get("image_url", ""))
+                fid = str(node.get("filter_id") or node.get("filterId") or node.get("filter") or "")
+                INSPECT_STORE.record({"source": "pillow", "phase": "req", "method": "POST", "url": path, "status": 200, "body": json.dumps({"filter_id": fid, "has_url": bool(img_url)})})
+                out_name = FILTER_ENGINE.process(img_url, fid)
+                out_url = f"{self._base_url()}/locket-filters/{out_name}"
+                self._send_bytes(200, "application/json; charset=utf-8", json.dumps({"result": {"data": {"output_url": out_url}, "status": 200}}).encode("utf-8"))
+            except Exception as exc:
+                INSPECT_STORE.record({"source": "pillow", "phase": "res", "method": "POST", "url": path, "status": 400, "body": str(exc)})
+                self._send_bytes(400, "application/json; charset=utf-8", json.dumps({"error": {"message": str(exc), "status": 400}}).encode("utf-8"))
+            return
+
+        self._send_bytes(404, "application/json", b'{"error":"not_found"}')
+
+
 class LocketServerHandler(BaseHTTPRequestHandler):
     """Full VPS DoH + RevenueCat/Firebase Mock HTTPS + One-Tap Portal handler."""
     server_ip = SERVER_IP
@@ -550,10 +670,10 @@ class LocketServerHandler(BaseHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="KariScript Unified DNS Server")
-    parser.add_argument("--mode", choices=("doh", "portal"), default="doh")
-    parser.add_argument("--bind", default="127.0.0.1", help="Bind IP for --mode portal")
-    parser.add_argument("--port", type=int, default=8765, help="Port for --mode portal")
+    parser = argparse.ArgumentParser(description="KariScript Unified DNS & Inspector Server")
+    parser.add_argument("--mode", choices=("doh", "portal", "inspector"), default="doh")
+    parser.add_argument("--bind", default="127.0.0.1", help="Bind IP for --mode portal / inspector")
+    parser.add_argument("--port", type=int, default=8080, help="Port for --mode portal / inspector")
     parser.add_argument("--ip", default=SERVER_IP, help="Public IPv4 for --mode doh")
     parser.add_argument("--host", default=SERVER_HOST, help="DoH hostname for --mode doh")
     parser.add_argument("--https-port", type=int, default=HTTPS_PORT)
@@ -563,8 +683,25 @@ def main():
 
     if args.mode == "portal":
         build()
-        with ThreadedHTTPServer((args.bind, args.port), PortalHandler) as srv:
-            print(f"[KariScript Portal] http://{args.bind}:{args.port}/", flush=True)
+        port = 8765 if "--port" not in sys.argv else args.port
+        with ThreadedHTTPServer((args.bind, port), PortalHandler) as srv:
+            print(f"[KariScript Portal] http://{args.bind}:{port}/", flush=True)
+            srv.serve_forever()
+        return
+
+    if args.mode == "inspector":
+        bind_ip = "0.0.0.0" if "--bind" not in sys.argv else args.bind
+        lan_ip = detect_lan_ip()
+        base_url = f"http://{lan_ip}:{args.port}"
+        INSPECT_STORE.print_stdout = True
+        InspectorHandler.default_base_url = base_url
+        with ThreadedHTTPServer((bind_ip, args.port), InspectorHandler) as srv:
+            print("=" * 64, flush=True)
+            print(f"[KariScript Live Shadowrocket Inspector + Pillow Filter Engine]", flush=True)
+            print(f"  Dashboard : {base_url}/", flush=True)
+            print(f"  Module URL: {base_url}/inspector.module", flush=True)
+            print(f"  1-Tap URL : shadowrocket://install?module={urllib.parse.quote(base_url + '/inspector.module', safe='')}", flush=True)
+            print("=" * 64, flush=True)
             srv.serve_forever()
         return
 

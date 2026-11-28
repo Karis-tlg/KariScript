@@ -117,7 +117,7 @@ scriptings:
       timeout: 60
   - http_response:
       name: "Locket_AIRes"
-      match: "^https?://(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)/(generateFilteredImage|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)/.+)(\\?.*)?$"
+      match: "^https?://(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)/(generateFilteredImage|getFilters|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)/.+)(\\?.*)?$"
       script_url: "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.4.0"
       body_required: true
       timeout: 60
