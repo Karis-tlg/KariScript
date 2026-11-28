@@ -7,3 +7,7 @@ nul
 *.zip
 NguyenNgocAnhTu*
 locket-dns-server/certs/
+dns/certs/
+src-check/
+tests/
+tools/

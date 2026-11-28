@@ -1,0 +1,61 @@
+#!name = KariScript • Locket Gold (Loon)
+#!desc = Universal RevenueCat + Locket Gold plugin by Karis-tlg (AGPL-3.0)
+#!author = Karis-tlg
+#!homepage = https://github.com/Karis-tlg/KariScript
+#!version = 2.2.0
+
+[Rule]
+DOMAIN,accounts.google.com,DIRECT
+DOMAIN,oauth2.googleapis.com,DIRECT
+DOMAIN,identitytoolkit.googleapis.com,DIRECT
+DOMAIN,securetoken.googleapis.com,DIRECT
+DOMAIN,appleid.apple.com,DIRECT
+AND,((DOMAIN,api.revenuecat.com), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,api.rc-backup.com), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,firebaseremoteconfig.googleapis.com), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,firebaseremoteconfigrealtime.googleapis.com), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,api.locketcamera.com), (PROTOCOL,UDP)),REJECT
+DOMAIN-SUFFIX,sentry.io,REJECT
+DOMAIN-SUFFIX,ingest.sentry.io,REJECT
+DOMAIN-SUFFIX,adsbynimbus.com,REJECT
+DOMAIN-SUFFIX,crashlytics.com,REJECT
+DOMAIN-SUFFIX,app-measurement.com,REJECT
+DOMAIN,api2.amplitude.com,REJECT
+
+[Header Rewrite]
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del If-None-Match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del if-none-match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del If-Modified-Since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del if-modified-since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del x-goog-if-none-match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del X-Goog-If-None-Match
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.+ header-del If-None-Match
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.+ header-del if-none-match
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.+ header-del x-goog-if-none-match
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.+ header-del X-Goog-If-None-Match
+^https?:\/\/api\.locketcamera\.com\/.+ header-del If-None-Match
+^https?:\/\/api\.locketcamera\.com\/.+ header-del if-none-match
+^https?:\/\/api\.locketcamera\.com\/.+ header-del If-Modified-Since
+^https?:\/\/api\.locketcamera\.com\/.+ header-del if-modified-since
+^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.+ header-del If-None-Match
+^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.+ header-del if-none-match
+^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.+ header-del x-goog-if-none-match
+^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.+ header-del X-Goog-If-None-Match
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|product_entitlement_mapping).* header-del X-RevenueCat-ETag
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|product_entitlement_mapping).* header-del x-revenuecat-etag
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|product_entitlement_mapping).* header-del If-None-Match
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|product_entitlement_mapping).* header-del If-Modified-Since
+
+[Script]
+http-request ^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers) script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0,timeout=60,tag=KariScript-RC_Req
+http-response ^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$ script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0,requires-body=true,timeout=60,tag=KariScript-RC_Resp
+http-response ^https:\/\/api\.rc-backup\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$ script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0,requires-body=true,timeout=60,tag=KariScript-RC_Backup
+http-request ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.* script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0,timeout=60,tag=KariScript-Locket_RCReq
+http-response ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.* script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0,requires-body=true,timeout=60,tag=KariScript-Locket_RC
+http-response ^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.* script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0,requires-body=true,timeout=60,tag=KariScript-Locket_RT
+http-request ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth)(\?.*)?$ script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0,requires-body=true,timeout=60,tag=KariScript-Locket_AIReq
+http-response ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$ script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0,requires-body=true,timeout=60,tag=KariScript-Locket_AIRes
+
+[MITM]
+hostname = api.revenuecat.com, api.rc-backup.com, firebaseremoteconfig.googleapis.com, firebaseremoteconfigrealtime.googleapis.com, us-central1-locket-4252a.cloudfunctions.net, api.locketcamera.com

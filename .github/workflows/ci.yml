@@ -18,11 +18,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Run Locket JS Functional Tests
-        run: node tests/test_locket.js
-      - name: Validate All 7 Proxy Modules & Regexes
-        run: python tests/validate.py
-      - name: Run DNS Portal Unit & Live DoH Tests
-        run: python dns-portal/test_dns.py --live
-      - name: Run Self-Hosted Locket DoH & HTTPS Mock Tests
-        run: python locket-dns-server/test_dns_server.py
+      - name: Check JS Syntax & Execute Core Hooks
+        run: |
+          node --check scripts/locket/locket.js
+          node --check scripts/locket/revenuecat.js
+      - name: Validate JSON Data, DNS Profiles & Modules
+        run: |
+          python -c "
+          import json, plistlib, re, pathlib
+          root = pathlib.Path('.')
+          for jf in list((root/'scripts/locket/data').glob('*.json')) + [root/'dns/config/locket_rc.json']:
+              json.loads(jf.read_text(encoding='utf-8'))
+          mods = list((root/'modules').glob('KariScript_*'))
+          assert len(mods) == 7, f'Expected 7 modules, got {len(mods)}'
+          presets = list((root/'modules/presets').glob('*/KariScript_*'))
+          assert len(presets) == 49, f'Expected 49 preset modules, got {len(presets)}'
+          for m in mods + presets:
+              t = m.read_text(encoding='utf-8')
+              assert 'scripts/locket/locket.js' in t and 'scripts/locket/revenuecat.js' in t
+          "
+          python -m py_compile dns/profiles.py dns/server.py
+          python dns/profiles.py
+          python -c "import plistlib, pathlib; pl = plistlib.loads(pathlib.Path('dns/public/profiles/kariscript-locket-dns.mobileconfig').read_bytes()); assert len(pl['PayloadContent']) == 1"

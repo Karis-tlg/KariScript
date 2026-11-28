@@ -1,0 +1,78 @@
+#!name=KariScript • Locket Gold (Shadowrocket [stealth-dev])
+#!desc=Universal RevenueCat + Locket Gold Unlocker by Karis-tlg (AGPL-3.0)
+#!version=2.2.0
+#!author=Karis-tlg
+#!homepage=https://github.com/Karis-tlg/KariScript
+#!system=ios
+
+[General]
+bypass-system = true
+private-ip-answer = true
+icmp-auto-reply = true
+udp-policy-not-supported-behaviour = REJECT
+skip-proxy = %APPEND% 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10, 17.0.0.0/8, localhost, *.local, *.lan, captive.apple.com, detectportal.firefox.com, connectivitycheck.gstatic.com
+tun-excluded-routes = %APPEND% 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 224.0.0.0/4, 255.255.255.255/32
+force-http-engine-hosts = %APPEND% api.revenuecat.com:443, api.rc-backup.com:443, firebaseremoteconfig.googleapis.com:443, firebaseremoteconfigrealtime.googleapis.com:443, us-central1-locket-4252a.cloudfunctions.net:443, api.locketcamera.com:443
+
+[Rule]
+# Bypass Google / Firebase / Apple Auth for zero login failure
+DOMAIN,accounts.google.com,DIRECT
+DOMAIN,oauth2.googleapis.com,DIRECT
+DOMAIN,passkeys.google.com,DIRECT
+DOMAIN,identitytoolkit.googleapis.com,DIRECT
+DOMAIN,securetoken.googleapis.com,DIRECT
+DOMAIN,appleid.apple.com,DIRECT
+
+# Force TCP so MITM can inspect QUIC-enabled endpoints
+AND,((DOMAIN,api.revenuecat.com), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,api.rc-backup.com), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,firebaseremoteconfig.googleapis.com), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,firebaseremoteconfigrealtime.googleapis.com), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net), (PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,api.locketcamera.com), (PROTOCOL,UDP)),REJECT
+
+# Block Sentry, Nimbus Ads & Tracking telemetry
+DOMAIN-SUFFIX,sentry.io,REJECT
+DOMAIN-SUFFIX,ingest.sentry.io,REJECT
+DOMAIN-SUFFIX,adsbynimbus.com,REJECT
+DOMAIN-SUFFIX,crashlytics.com,REJECT
+DOMAIN-SUFFIX,app-measurement.com,REJECT
+DOMAIN,api2.amplitude.com,REJECT
+
+[Header Rewrite]
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del If-None-Match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del if-none-match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del If-Modified-Since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del if-modified-since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del x-goog-if-none-match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del X-Goog-If-None-Match
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.+ header-del If-None-Match
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.+ header-del if-none-match
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.+ header-del x-goog-if-none-match
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.+ header-del X-Goog-If-None-Match
+^https?:\/\/api\.locketcamera\.com\/.+ header-del If-None-Match
+^https?:\/\/api\.locketcamera\.com\/.+ header-del if-none-match
+^https?:\/\/api\.locketcamera\.com\/.+ header-del If-Modified-Since
+^https?:\/\/api\.locketcamera\.com\/.+ header-del if-modified-since
+^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.+ header-del If-None-Match
+^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.+ header-del if-none-match
+^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.+ header-del x-goog-if-none-match
+^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/.+ header-del X-Goog-If-None-Match
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|product_entitlement_mapping).* header-del X-RevenueCat-ETag
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|product_entitlement_mapping).* header-del x-revenuecat-etag
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|product_entitlement_mapping).* header-del If-None-Match
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers|product_entitlement_mapping).* header-del If-Modified-Since
+
+[Script]
+RC_Req = type=http-request, pattern=^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0, timeout=60
+RC_Resp = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0, requires-body=1, max-size=-1, timeout=60
+RC_Backup = type=http-response, pattern=^https:\/\/api\.rc-backup\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0, requires-body=1, max-size=-1, timeout=60
+Locket_RCReq = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0, timeout=60
+Locket_RC = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0, requires-body=1, max-size=-1, argument=dev=1, timeout=60
+Locket_RT = type=http-response, pattern=^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0, requires-body=1, max-size=-1, argument=dev=1, timeout=60
+Locket_AIReq = type=http-request, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|markMomentAsViewed)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0, requires-body=1, max-size=-1, timeout=60
+Locket_AIRes = type=http-response, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$, script-path=https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0, requires-body=1, max-size=-1, timeout=60
+
+[MITM]
+enable = true
+hostname = %APPEND% api.revenuecat.com, api.rc-backup.com, firebaseremoteconfig.googleapis.com, firebaseremoteconfigrealtime.googleapis.com, us-central1-locket-4252a.cloudfunctions.net, api.locketcamera.com

@@ -1,0 +1,97 @@
+name: "KariScript • Locket Gold (Stash [stealth-dev])"
+desc: "Universal RevenueCat + Locket Gold override by Karis-tlg (AGPL-3.0) | v2.2.0"
+author: Karis-tlg
+homepage: "https://github.com/Karis-tlg/KariScript"
+
+rules:
+  - DOMAIN,accounts.google.com,DIRECT
+  - DOMAIN,oauth2.googleapis.com,DIRECT
+  - DOMAIN,identitytoolkit.googleapis.com,DIRECT
+  - DOMAIN,securetoken.googleapis.com,DIRECT
+  - DOMAIN,appleid.apple.com,DIRECT
+  - AND,((DOMAIN,api.revenuecat.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,api.rc-backup.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,firebaseremoteconfigrealtime.googleapis.com),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(NETWORK,UDP)),REJECT
+  - AND,((DOMAIN,api.locketcamera.com),(NETWORK,UDP)),REJECT
+  - DOMAIN-SUFFIX,sentry.io,REJECT
+  - DOMAIN-SUFFIX,ingest.sentry.io,REJECT
+  - DOMAIN-SUFFIX,adsbynimbus.com,REJECT
+  - DOMAIN-SUFFIX,crashlytics.com,REJECT
+  - DOMAIN-SUFFIX,app-measurement.com,REJECT
+  - DOMAIN,api2.amplitude.com,REJECT
+
+mitm:
+  - "api.revenuecat.com"
+  - "api.rc-backup.com"
+  - "firebaseremoteconfig.googleapis.com"
+  - "firebaseremoteconfigrealtime.googleapis.com"
+  - "us-central1-locket-4252a.cloudfunctions.net"
+  - "api.locketcamera.com"
+
+force-http-engine:
+  - "api.revenuecat.com:443"
+  - "api.rc-backup.com:443"
+  - "firebaseremoteconfig.googleapis.com:443"
+  - "firebaseremoteconfigrealtime.googleapis.com:443"
+  - "us-central1-locket-4252a.cloudfunctions.net:443"
+  - "api.locketcamera.com:443"
+
+script-providers:
+  kariscript-rc:
+    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/revenuecat.js?v=2.2.0
+    interval: 86400
+  kariscript-locket:
+    url: https://raw.githubusercontent.com/Karis-tlg/KariScript/main/scripts/locket/locket.js?v=2.2.0
+    interval: 86400
+
+scriptings:
+  - http-request:
+      name: RC_Req
+      match: ^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers)
+      script-provider: kariscript-rc
+      timeout: 60
+  - http-response:
+      name: RC_Resp
+      match: ^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$
+      script-provider: kariscript-rc
+      require-body: true
+      timeout: 60
+  - http-response:
+      name: RC_Backup
+      match: ^https:\/\/api\.rc-backup\.com\/.+\/(receipts|subscribers\/[^/?]+(\/offerings)?|product_entitlement_mapping)(\?.*)?$
+      script-provider: kariscript-rc
+      require-body: true
+      timeout: 60
+  - http-request:
+      name: Locket_RCReq
+      match: ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*
+      script-provider: kariscript-locket
+      timeout: 60
+  - http-response:
+      name: Locket_RC
+      match: ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*
+      script-provider: kariscript-locket
+      require-body: true
+      argument: "dev=1"
+      timeout: 60
+  - http-response:
+      name: Locket_RT
+      match: ^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.*
+      script-provider: kariscript-locket
+      require-body: true
+      argument: "dev=1"
+      timeout: 60
+  - http-request:
+      name: Locket_AIReq
+      match: ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|photoboothMoment|photobooth|markMomentAsViewed)(\?.*)?$
+      script-provider: kariscript-locket
+      require-body: true
+      timeout: 60
+  - http-response:
+      name: Locket_AIRes
+      match: ^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/(generateFilteredImage|changeProfileInfo|fetchUser.*|getUser.*|getAccount.*|(users?|profiles?)\/.+)(\?.*)?$
+      script-provider: kariscript-locket
+      require-body: true
+      timeout: 60

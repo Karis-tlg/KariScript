@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>KariScript · Locket Gold</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--ink:#f1f5ff;--muted:#9aa8c2;--accent:#a9d8ff;--gold:#ffd166;--border:#2d3a53}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 0,#1b3452,var(--bg) 65%);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{width:min(460px,100%);display:flex;flex-direction:column;gap:14px}
+header{text-align:center;margin-bottom:4px}
+.brand{font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--gold)}
+h1{font-size:28px;letter-spacing:-.03em;margin:6px 0 4px}
+.sub{margin:0;color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px}
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:13px 14px;font:650 15px/1.2 inherit;text-decoration:none;cursor:pointer}
+.btn-gold{background:var(--gold);color:#1a1400}
+.btn-blue{background:var(--accent);color:#0b1629}
+.btn-ghost{background:#1f2b44;color:var(--ink);font-size:13px;padding:10px 12px}
+select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:#0b1020;color:var(--ink);font:inherit;margin-bottom:12px}
+.toggles{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:11px;border:1px solid var(--border);background:#0d1424;font-size:13px;cursor:pointer;user-select:none}
+.opt span{color:var(--ink)}
+.opt input{accent-color:var(--gold);width:17px;height:17px;margin:0;cursor:pointer}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.hint{margin:10px 0 0;color:var(--muted);font-size:12px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:4px}
+a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">KARISCRIPT</div>
+    <h1>Locket Gold</h1>
+    <p class="sub">Cài nhanh trên iPhone / iPad</p>
+  </header>
+
+  <section class="card">
+    <div class="label">1 · DNS Locket Gold</div>
+    <a class="btn btn-gold" href="profiles/kariscript-locket-dns.mobileconfig">Tải DNS Locket Gold</a>
+    <p class="hint">Mở bằng Safari &rarr; Cho phép &rarr; Cài đặt hồ sơ</p>
+  </section>
+
+  <section class="card">
+    <div class="label">2 · Module Proxy (1-Chạm)</div>
+    <select id="appSelect" aria-label="Chọn ứng dụng Proxy">
+      <option value="shadowrocket">Shadowrocket</option>
+      <option value="surge">Surge</option>
+      <option value="loon">Loon</option>
+      <option value="stash">Stash</option>
+      <option value="egern">Egern</option>
+      <option value="qx">Quantumult X</option>
+      <option value="lancex">LanceX</option>
+    </select>
+    <div class="toggles" aria-label="Tùy chọn tính năng mở rộng">
+      <label class="opt"><span>Ẩn Đã Xem Chat (Ghost Read)</span><input id="optGhost" type="checkbox"></label>
+      <label class="opt"><span>Xem Ảnh Ẩn Danh (Stealth View)</span><input id="optStealth" type="checkbox"></label>
+      <label class="opt"><span>Menu Developer (Debug)</span><input id="optDev" type="checkbox"></label>
+    </div>
+    <a id="installBtn" class="btn btn-blue" href="#">Cài 1-Chạm vào Shadowrocket</a>
+    <div class="row">
+      <button id="copyBtn" class="btn btn-ghost" type="button">Copy link module</button>
+      <a id="rawLink" class="btn btn-ghost" href="#" target="_blank" rel="noopener">Mở Raw</a>
+    </div>
+  </section>
+
+  <footer><a href="https://github.com/Karis-tlg/KariScript" target="_blank" rel="noopener">Karis-tlg/KariScript</a></footer>
+</main>
+<script>
+(function () {
+  var BASE = "https://raw.githubusercontent.com/Karis-tlg/KariScript/main/modules/";
+  var APPS = {
+    shadowrocket: { name: "Shadowrocket", file: "KariScript_Shadowrocket.module",    scheme: function (u) { return "shadowrocket://install?module=" + encodeURIComponent(u); } },
+    surge:        { name: "Surge",        file: "KariScript_Surge.sgmodule",         scheme: function (u) { return "surge:///install-module?url=" + encodeURIComponent(u); } },
+    loon:         { name: "Loon",         file: "KariScript_Loon.plugin",            scheme: function (u) { return "loon://import?plugin=" + encodeURIComponent(u); } },
+    stash:        { name: "Stash",        file: "KariScript_Stash.stoverride",       scheme: function (u) { return "stash://install-override?url=" + encodeURIComponent(u); } },
+    egern:        { name: "Egern",        file: "KariScript_Egern.yaml",             scheme: function (u) { return "egern:/modules/new?url=" + encodeURIComponent(u); } },
+    qx:           { name: "Quantumult X", file: "KariScript_QuantumultX.snippet",    scheme: function (u) { return "quantumult-x:///add-resource?remote-resource=" + encodeURIComponent(JSON.stringify({ rewrite_remote: [u + ", tag=KariScript, enabled=true"] })); } },
+    lancex:       { name: "LanceX",       file: "KariScript_LanceX.module",          scheme: function (u) { return "lancex://install?module=" + encodeURIComponent(u); } }
+  };
+
+  var sel = document.getElementById("appSelect");
+  var optGhost = document.getElementById("optGhost");
+  var optStealth = document.getElementById("optStealth");
+  var optDev = document.getElementById("optDev");
+  var installBtn = document.getElementById("installBtn");
+  var copyBtn = document.getElementById("copyBtn");
+  var rawLink = document.getElementById("rawLink");
+
+  function getPresetFolder() {
+    var parts = [];
+    if (optGhost.checked) parts.push("ghost");
+    if (optStealth.checked) parts.push("stealth");
+    if (optDev.checked) parts.push("dev");
+    if (parts.length === 0) return "";
+    if (parts.length === 3) return "presets/full/";
+    return "presets/" + parts.join("-") + "/";
+  }
+
+  function currentUrl() {
+    var cfg = APPS[sel.value] || APPS.shadowrocket;
+    return BASE + getPresetFolder() + cfg.file;
+  }
+
+  function sync() {
+    var cfg = APPS[sel.value] || APPS.shadowrocket;
+    var rawUrl = currentUrl();
+    installBtn.href = cfg.scheme(rawUrl);
+    installBtn.textContent = "Cài 1-Chạm vào " + cfg.name;
+    rawLink.href = rawUrl;
+    copyBtn.textContent = "Copy link module";
+  }
+
+  [sel, optGhost, optStealth, optDev].forEach(function (el) { el.addEventListener("change", sync); });
+  copyBtn.addEventListener("click", function () {
+    var rawUrl = currentUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(rawUrl).then(function () { copyBtn.textContent = "Đã copy link!"; });
+    } else {
+      window.prompt("Copy link module:", rawUrl);
+    }
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

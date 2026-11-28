@@ -1,6 +1,6 @@
 {
-  "buildCommand": "python3 dns-portal/profiles.py",
-  "outputDirectory": "dns-portal/public",
+  "buildCommand": "python3 dns/profiles.py",
+  "outputDirectory": "dns/public",
   "headers": [
     {
       "source": "/profiles/(.*).mobileconfig",
